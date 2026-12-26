@@ -2,7 +2,6 @@ import { createRequire } from 'module';
 const require = createRequire(import.meta.url);
 const pptxgen = require('pptxgenjs');
 const fs = require('fs');
-const { applyTheme } = require('powerpoint/anchor_defense_v4/apply_theme.js');
 
 const pptx = new pptxgen();
 pptx.layout = 'LAYOUT_WIDE';
@@ -90,4 +89,4 @@ function tableRow(s,x,y,widths,vals,fs=16,color=C.ink,bold=false){let xx=x;vals.
 // 24 quantiles
 {const s=pptx.addSlide();slideTitle(s,'Phụ lục D · Đọc phân vị dự báo');tx(s,'Minh họa cách đọc p10, p50, p90 · không phải khoảng tin cậy 95%',.70,1.40,8.6,.22,18,C.sub,{bold:true});line(s,1.25,3.25,11.95,3.25,C.sub,1.4,'solid',true);[['p10','dưới 10% phân bố',2.05],['p50','trung vị',6.00],['p90','dưới 90% phân bố',10.00]].forEach((a,i)=>{line(s,a[2],2.85,a[2],3.65,C.blue,1.6);tx(s,a[0],a[2]-.35,3.92,.7,.26,24,C.blue,{bold:true,align:'center'});tx(s,a[1],a[2]-1.1,4.45,2.2,.22,17,C.ink,{align:'center'});});rect(s,1.25,5.35,11.0,.60,C.pale,C.line);tx(s,'Chưa có calibration coverage report phù hợp → không gọi là “confidence interval đã hiệu chuẩn”.',1.52,5.54,10.5,.22,18,C.ink,{bold:true,align:'center'});footer(s,24,'Phụ lục phản biện');note(s,'Giải thích empirical quantiles và giới hạn calibration; không gắn nhãn 95%.',['learn/coverage_matrix.md:181-185','docs/audits/forecast_upgrade_2026-12-17/README.md']);}
 
-(async()=>{const out='powerpoint/anchor_defense_v4/Anchor_Defense_v4.pptx';await pptx.writeFile({fileName:out});await applyTheme(out,{name:'Anchor V4',colors:{dk1:C.ink,lt1:C.white,dk2:C.sub,lt2:C.white,accent1:C.blue,accent2:C.navy,accent3:C.line,accent4:C.gray,accent5:C.green,accent6:C.red,hlink:C.blue,folHlink:C.blue}});console.log(`Wrote ${out}`);})();
+(async()=>{const out='powerpoint/anchor_defense_v4/Anchor_Defense_v4.pptx';await pptx.writeFile({fileName:out});console.log(`Wrote ${out}`);})();

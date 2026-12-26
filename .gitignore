@@ -65,6 +65,9 @@ vite_dev.*
 .DS_Store
 Thumbs.db
 
+# Local validation artifacts
+.anchor_validation/
+
 # Spark
 spark-warehouse/
 metastore_db/
