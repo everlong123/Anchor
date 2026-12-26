@@ -298,8 +298,10 @@ export function SystemStatusPage() {
         </aside>
       </div>
 
-      <section>
-        <h2 className="section-title">{vi ? "Dữ liệu đi qua ba tầng như thế nào?" : "How data moves through the lakehouse"}</h2>
+      <section className="border-t border-hairline pt-5">
+        <p className="section-kicker">{vi ? "Truy xuất nguồn gốc" : "Data lineage"}</p>
+        <h2 className="section-title mt-1">{vi ? "Dữ liệu đi qua ba tầng như thế nào?" : "How data moves through the lakehouse"}</h2>
+        <p className="section-sub">{vi ? "Mở một phiên cụ thể bên dưới để phân biệt sơ đồ chung với liên kết đã xác minh." : "Use the trace below for a specific session; this sequence is the general architecture."}</p>
         <ol className="mt-4 grid gap-5 md:grid-cols-3">
           {layerCounts.map(({ key, name, title, detail }, index) => (
             <li key={key} className="relative flex flex-col rounded-lg border border-hairline bg-surface p-4">

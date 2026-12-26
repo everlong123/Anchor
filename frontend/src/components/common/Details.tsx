@@ -19,10 +19,10 @@ export function Details({ title, children, keepMounted = false, defaultOpen = fa
   const [open, setOpen] = useState(defaultOpen);
   return (
     <details open={open}
-      className="group/disclosure min-w-0 border-t border-hairline"
+      className="group/disclosure min-w-0 border-t border-hairline first:border-t-0"
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-small font-semibold text-ink hover:text-primary [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-3 text-body font-semibold text-ink hover:text-primary [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
         <ChevronDown aria-hidden size={17} className="shrink-0 text-muted group-open/disclosure:rotate-180" />
       </summary>

@@ -69,17 +69,20 @@ export function GlobalForecasts({ verification = false, symbol }: { verification
     ...(expanded ? [vi ? "Công bố (UTC)" : "Publication (UTC)"] : []),
   ];
   return <section className="space-y-4">
-    {verification && <>
-      <Link to="/forecast" className="text-small text-primary underline">{vi ? "Về dự báo theo mã" : "Symbol forecasts"}</Link>
-      <h1 className="text-display font-semibold">{vi ? "Kiểm chứng dự báo · Global LSTM" : "Forecast verification · Global LSTM"}</h1>
-    </>}
+    {verification && <div className="page-header section-head">
+      <div>
+        <Link to="/forecast" className="inline-flex items-center text-small font-semibold text-primary underline underline-offset-4">{vi ? "Về dự báo theo mã" : "Back to symbol forecasts"}</Link>
+        <h1 className="mt-2 text-display font-semibold">{vi ? "Kiểm chứng dự báo · Global LSTM" : "Forecast verification · Global LSTM"}</h1>
+        <p className="section-sub">{vi ? "Đối chiếu các dự báo thử nghiệm với giá thực tế theo từng kỳ hạn." : "Compare experimental forecasts with actual closes by horizon."}</p>
+      </div>
+    </div>}
     <p className="max-w-4xl text-small text-muted">{vi
     ? "Chọn số phiên sau ngày dự báo. Anchor đối chiếu riêng từng kỳ hạn với giá thật."
     : "Choose the number of sessions after the forecast date. Each horizon is checked separately."}
       {!verification && expanded && (vi
         ? " Xác suất do mô hình ước tính cho mức tăng trên 0,5% so với giá tham chiếu, chưa được kiểm định hiệu chỉnh."
         : " The estimated probability of gaining over 0.5% from the reference close has not been calibrated.")}</p>
-    <div className="panel flex flex-wrap items-end gap-4 p-4 text-small">
+    <div className="recessed flex flex-wrap items-end gap-4 p-4 text-small">
       <label className="grid gap-1">{vi ? "Kỳ hạn" : "Horizon"}
         <Select value={horizon} onChange={e => {setHorizon(+e.target.value); setPage(0);}}>
           {[1,5,10,20].map(h => <option key={h} value={h}>{vi ? `Sau ${h} phiên` : `After ${h} ${h === 1 ? "session" : "sessions"}`} (T+{h})</option>)}

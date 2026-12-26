@@ -147,8 +147,47 @@ def test_comparison_with_short_lowercase_symbol():
     assert agent._comparison_pair("So sánh biến động của ko và MSFT") == ("KO", "MSFT")
 
 
+def test_unknown_ticker_suggests_all_common_typo_shapes(monkeypatch):
+    monkeypatch.setattr(agent, "stored_symbols", lambda: frozenset())
+    assert "ACAD" in agent._ask_code("AACD")["suggested_questions"]
+    assert "AAPL" in agent._ask_code("APPL")["suggested_questions"]
+    assert agent._unknown_target("aacd?")["code"].upper() == "AACD"
+    assert agent._ask_code("ZZZZZ")["suggested_questions"] == []
+
+
 # assert yêu cầu điều kiện 'không chạy LLM' in instance.reply(question)['assistant_message'] đúng để phép
 # kiểm tra này đạt.
+def test_company_alias_and_ticker_identity_are_not_confused(monkeypatch):
+    instance = agent.StockAnalysisAgent()
+    monkeypatch.setattr(instance.llm, "is_configured", lambda: True)
+
+    def quote_tool(name, arguments):
+        symbol = arguments["symbol"]
+        if name == "query_stock_data":
+            return {"symbol": symbol, "last_close": 100.0, "change_pct": 0.01,
+                    "volume": 1000.0, "bars": 60, "last_timestamp": "2026-12-16T00:00:00Z",
+                    "latest_session": "2026-12-16"}
+        return {"symbol": symbol, "latest_session": "2026-12-16", "rsi": 50.0,
+                "macd": 1.0, "sma_20": 99.0, "sma_50": 98.0, "summary": {}}
+
+    monkeypatch.setattr(agent, "execute_tool", quote_tool)
+    bidv = instance.reply("bạn nghĩ sao về bidv", "AAPL")
+    assert "BID" in bidv["assistant_message"]
+    assert "BIDU" not in bidv["assistant_message"]
+    assert [trace["tool_arguments"]["symbol"] for trace in bidv["tools"]] == ["BID", "BID"]
+
+    bidu = instance.reply("bidu là mã gì", "AAPL")
+    assert "Baidu" in bidu["assistant_message"]
+    assert not bidu["tools"]
+    assert bidu["answer_source"] == "local"
+
+
+def test_empty_document_lookup_is_not_presented_as_evidence(monkeypatch):
+    instance = agent.StockAnalysisAgent()
+    result = instance.reply("bidu là mã gì", "AAPL")
+    assert result["tools"] == []
+
+
 def test_chat_and_runtime_answers_are_distinct(monkeypatch):
     instance = agent.StockAnalysisAgent()
     messages = [instance.reply(q, "AAPL") for q in ("bạn là ai", "hello", "khoẻ ko", "Bạn khỏe không?")]

@@ -63,7 +63,8 @@ def conversational_reply(message: str, provider: str, symbol: str) -> str | None
 
 
 _WHEN = re.compile(
-    r"\b(?:(?P<count>\d+)\s*(?P<unit>ngay|phien|days?|sessions?)\s*(?:truoc|trc|ago)"
+    r"\b(?:(?P<previous_previous>phien\s+truoc\s+nua|phiên\s+trước\s+nữa)"
+    r"|(?P<count>\d+)\s*(?P<unit>ngay|phien|days?|sessions?)\s*(?:truoc|trc|ago)"
     r"|hom qua|hom kia|yesterday|(?P<iso>\d{4}[-/]\d{1,2}[-/]\d{1,2})"
     r"|(?P<vn>(?:ngay\s+)?(?P<day>\d{1,2})(?:\s*[/.-]\s*|\s+thang\s+)(?P<month>\d{1,2})"
     r"(?:(?:\s*[/.-]\s*|\s+nam\s+)(?P<year>\d{1,4})|\s+(?P<spaced_year>\d{4}))?))\b"
@@ -142,6 +143,8 @@ def quote_time(message: str) -> dict | None:
             if year and len(year) != 4:
                 raise ValueError
             target = date(int(year) if year else today.year, int(match["month"]), int(match["day"]))
+        elif match["previous_previous"]:
+            return {"as_of": today.isoformat(), "sessions_ago": 2}
         elif match["unit"] in {"phien", "session", "sessions"}:
             offset = int(match["count"])
             if offset > 500:

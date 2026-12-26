@@ -24,14 +24,16 @@ interface PageHeaderProps {
  */
 // Tập hợp tiêu đề, mô tả và các hành động ở đầu trang.
 export function PageHeader({
+  section,
   title,
   subtitle,
   aside,
   actions,
 }: PageHeaderProps) {
   return (
-    <div className="section-head">
+    <div className="page-header section-head">
       <div className="min-w-0">
+        {section ? <p className="page-context">{section}</p> : null}
         <h1 className="font-display text-display font-semibold text-ink">{title}</h1>
         {subtitle ? (
           <p className="section-sub mt-1 max-w-xl">{subtitle}</p>

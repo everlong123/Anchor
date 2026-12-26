@@ -95,13 +95,4 @@ if "Cập nhật 19/11/2026" not in text:
     text = text[:index] + "\n> **Cập nhật 19/11/2026:** kết quả mới có **102 mã / 14 nhóm thị trường / 3.724 cửa sổ cặp**, sau khi sửa phân nhóm. Xem mục 8.7 của [tài liệu chính](HE_THONG_TOAN_DIEN_VA_GIAI_TRINH_KHOA_LUAN.md) và [báo cáo sửa lỗi](audits/KET_QUA_SUA_LOI_2026-11-19.md). Phần 101 mã/13 sàn bên dưới là snapshot 11/11, giữ để tra cứu lịch sử, không dùng làm kết quả hiện tại.\n" + text[index:]
 path.write_text(text, encoding="utf-8")
 
-path = ROOT / "presentation.md"
-text = path.read_text(encoding="utf-8")
-text = text.replace('với **~1,1 triệu dòng dữ liệu thật** mỗi ngày.', 'với **~1,1 triệu dòng lịch sử** trong snapshot được báo cáo; đây không phải lượng tăng thêm mỗi ngày.')
-text = text.replace('Tuy nhiên, vì thầy cô có thể là người **chưa quen với công nghệ thông tin**, em xin phép dành riêng chương tiếp theo để giải thích tất cả các thuật ngữ em sẽ dùng xuyên suốt bài. Thầy cô đọc chương 2 trước rồi quay lại đọc các chương sau sẽ dễ hiểu hơn rất nhiều ạ.', 'Em sẽ giải thích ngắn gọn các thuật ngữ cần thiết khi trình bày; bảng thuật ngữ chi tiết đặt ở phần tra cứu để tham khảo khi cần.')
-text = text.replace('tính năng xem dữ liệu cũ giờ do **cách chia thư mục** đảm nhiệm, không cần catalog riêng.', 'cách chia thư mục chỉ tổ chức dữ liệu theo mã/tháng, **chưa thay thế time-travel hay snapshot bảng**.')
-if "Các con số lịch sử trong bản nháp" not in text:
-    index = text.index("---") + 3
-    text = text[:index] + "\n\n> Các con số lịch sử trong bản nháp cần đối chiếu với báo cáo sửa lỗi 19/11/2026 trước khi đưa vào slide cuối. Không dùng kết quả full-fit cũ làm bằng chứng ngoài mẫu.\n" + text[index:]
-path.write_text(text, encoding="utf-8")
-print("Updated thesis result sections and presentation notes from verified artifacts.")
+print("Updated thesis result sections from verified artifacts.")

@@ -69,6 +69,14 @@ def build_gold_features(
     # Chỉ lấy cột có sẵn. Một số cột bổ sung như giá điều chỉnh hoặc nguồn dữ liệu có thể vắng mặt.
     keep = [c for c in _BASE_INPUT_COLUMNS if c in frame.columns]
     working_input = frame.loc[:, keep].copy()
+    # Keep the physical representation stable across providers.  Volume is a
+    # count semantically, but Yahoo, Spark, and Parquet can return it as either
+    # int64 or float64.  Gold uses float64 so fractional crypto volumes remain
+    # lossless and legacy integer manifests remain compatible with the schema.
+    if "volume" in working_input:
+        working_input["volume"] = pd.to_numeric(
+            working_input["volume"], errors="coerce"
+        ).astype("float64")
 
     parts: list[pd.DataFrame] = []
     # Chỉ tạo bộ xử lý vĩ mô khi cần thêm thông tin bên ngoài chuỗi giá của mã.

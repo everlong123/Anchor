@@ -7,33 +7,21 @@ import { useI18n } from "@/lib/i18n";
 import { MODELS } from "@/utils/constants";
 import { cn } from "@/lib/utils";
 
-// Kiểu NextSessionForecast mô tả dữ liệu có các trường như symbol, model_name, target_session.
-// TypeScript dùng mô tả này để kiểm tra cách truyền và đọc dữ liệu.
-export interface NextSessionForecast {
-  symbol: string;
-  model_name: string;
-  target_session: string | null;
-  reference_close: number | null;
-  predicted_close: number;
-  predicted_return: number | null;
-  horizon: number | null;
-  source: string | null;
-  source_layer: string | null;
-  data_staleness_days?: number | null;
-  created_at: string | null;
-}
+import type { PublishedForecast } from "@/types/forecasting";
+import type { forecastStatus } from "@/lib/priceBasis";
 
 // Kiểu NextSessionCardProps mô tả dữ liệu có các trường như forecast, currency, modelCount. TypeScript
 // dùng mô tả này để kiểm tra cách truyền và đọc dữ liệu.
 interface NextSessionCardProps {
-  forecast: NextSessionForecast | null;
+  forecast: PublishedForecast | null;
+  status: ReturnType<typeof forecastStatus>;
   currency?: string | null;
   modelCount?: number;
 }
 
 // React dùng phần JSX trả về để dựng giao diện của NextSessionCard. Phần tử ngoài cùng ở nhánh này là
 // <section>.
-export function NextSessionCard({ forecast, currency, modelCount }: NextSessionCardProps) {
+export function NextSessionCard({ forecast, status, currency, modelCount }: NextSessionCardProps) {
   const { locale } = useI18n();
   const vi = locale === "vi";
   // useState trả về một cặp. open là giá trị của lần hiển thị hiện tại, setOpen yêu cầu React cập nhật
@@ -53,7 +41,10 @@ export function NextSessionCard({ forecast, currency, modelCount }: NextSessionC
     <section className="panel p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h2 className="font-display text-heading font-semibold text-ink">{vi ? "Dự báo AI · T+1" : "Published forecast · T+1"}</h2>
+          <h2 className="font-display text-heading font-semibold text-ink">{status === "archived"
+            ? (vi ? "Dự báo đã lưu" : "Archived forecast")
+            : status === "current" ? (vi ? "Dự báo AI · T+1" : "Published forecast · T+1")
+            : (vi ? "Dự báo AI" : "Forecast")}</h2>
           <p className="mt-1.5 text-label text-muted">
             {forecast?.target_session?.slice(0, 10) ?? (vi ? "Chưa có phiên dự báo" : "No forecast session")}
           </p>
@@ -69,6 +60,13 @@ export function NextSessionCard({ forecast, currency, modelCount }: NextSessionC
         <p className="mt-5 text-small text-muted">
           {vi ? "Chưa có dự báo được công bố cho mã này. Xem trang Dự báo để kiểm tra mô hình." : "No published forecast for this stock. Check model availability on the Forecast page."}
         </p>
+      ) : status === "archived" ? (
+        <div role="status" className="mt-4 space-y-2 text-small">
+          <p>{vi ? "Phiên này đã kết thúc. Chưa có dự báo cho phiên kế tiếp."
+            : "This session has closed. No forecast for the next session yet."}</p>
+          <p className="text-muted">{vi ? "Giá tham chiếu" : "Reference close"} · {forecast.input_session ?? "—"} · {formatPrice(forecast.reference_close, currency)}</p>
+          <p>{vi ? "Giá đã dự báo" : "Forecast close"} · {formatPrice(forecast.predicted_close, currency)}</p>
+        </div>
       ) : (
         <>
           {/*

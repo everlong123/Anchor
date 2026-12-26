@@ -1,4 +1,5 @@
 @echo off
+setlocal
 REM stop-all.bat
 REM Stops backend, frontend, refresh tasks, Docker and WSL by default.
 REM
@@ -10,8 +11,11 @@ REM   stop-all.bat -DockerOnly   just stop the docker containers
 REM
 REM No -All flag is needed. Database and MinIO data are preserved.
 
-REM Đổi thư mục hiện hành về thư mục dự án để tìm đúng script PowerShell.
-cd /d "%~dp0"
-REM Chuyển các tùy chọn dòng lệnh sang script dừng dịch vụ và trả lại mã kết thúc.
-powershell -ExecutionPolicy Bypass -NoProfile -File ".\stop-all.ps1" %*
-exit /b %errorlevel%
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -ExecutionPolicy Bypass -NoProfile -File "%~dp0stop-all.ps1" %*
+set "result=%errorlevel%"
+if not "%result%"=="0" (
+    echo.
+    echo Stop failed. Read the error above; some services may still be running.
+    if "%~1"=="" pause
+)
+exit /b %result%

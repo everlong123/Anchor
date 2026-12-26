@@ -45,7 +45,7 @@ would destroy the very evidence this module exists to collect.
 # không huấn luyện mô hình và không tạo hoặc sửa giá dự báo.
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import math
 from functools import lru_cache
 from typing import Any
@@ -59,7 +59,7 @@ from app.lakehouse.market_hours import session_bounds
 from app.database.repositories.prediction_repository import PredictionRepository
 from app.database.session import check_database_connection, get_session_factory
 from app.lakehouse.gold import GoldLayer
-from app.lakehouse.exchange_timezone import session_day_of, session_days
+from app.lakehouse.exchange_timezone import exchange_timezone, session_day_of, session_days
 from app.lakehouse.session import DAILY_BAR_SOURCES
 
 logger = get_logger(__name__)
@@ -319,7 +319,8 @@ def score_symbol(symbol: str, db: Session | None = None) -> dict[str, Any]:
         return {"symbol": symbol, "scored": 0, "reason": "Gold holds no usable bar."}
 
     # Chuẩn bị giá thực tế theo ngày; không có giá hợp lệ thì dừng.
-    closes = settled_closes(frame, symbol)
+    bars = settled_bars(frame, symbol)
+    closes = bars["close"].astype(float).to_dict()
     if not closes:
         return {"symbol": symbol, "scored": 0, "reason": "Gold holds no usable bar."}
 
@@ -371,7 +372,7 @@ def score_symbol(symbol: str, db: Session | None = None) -> dict[str, Any]:
             if stored is not None:
                 if frame.attrs.get("snapshot_id"):
                     from app.lakehouse.catalog import record_evidence
-                    receipt = settled_bars(frame, symbol).at[forecast.target_session, "ingestion_time"]
+                    receipt = bars.at[forecast.target_session, "ingestion_time"]
                     record_evidence(session, stored, "settlement", frame.attrs["snapshot_id"],
                                     frame.attrs["data_version"], actual=actual,
                                     received=receipt.isoformat(), scored=stored.scored_at.isoformat())
@@ -489,22 +490,30 @@ def score_all(
     closes_by_symbol: dict[str, dict[date, float]] = {}
     failed: list[dict[str, str]] = []
     layer = GoldLayer()
-    for symbol in by_symbol:
+    for symbol, forecasts in by_symbol.items():
         try:
-            # The frame comes from the shared cache. The universe pass
-            # warmed it a moment ago, so this is a memory lookup
-            # instead of another download of the symbol's whole
-            # history.
-            frame = layer.read(symbol)
+            if layer.snapshot:
+                # Airflow runs settlement in a fresh container. Download only
+                # partitions covering outstanding targets from its pinned Gold.
+                targets = {row.target_session for row in forecasts}
+                since = min(targets)
+                if exchange_timezone(symbol):
+                    # The local session can open on the preceding UTC date.
+                    since -= timedelta(days=1)
+                frame = layer.read_window(symbol, since=since, until=max(targets))
+            else:
+                # In-process forecasting can reuse the frames it just cached.
+                frame = layer.read(symbol)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Scoring: cannot read Gold for %s (%s)", symbol, exc)
             failed.append({"symbol": symbol, "reason": str(exc)})
             continue
-        closes = settled_closes(frame, symbol)
+        bars = settled_bars(frame, symbol)
+        closes = bars["close"].astype(float).to_dict()
         if closes:
             closes_by_symbol[symbol] = closes
             if frame.attrs.get("snapshot_id"):
-                provenance[symbol] = (frame.attrs, settled_bars(frame, symbol)["ingestion_time"].to_dict())
+                provenance[symbol] = (frame.attrs, bars["ingestion_time"].to_dict())
 
     # Giai đoạn 2: mở lại session tự quản lý hoặc dùng session do bên gọi cung cấp.
     # ---- Phase 2: write the scores ----------------------------------

@@ -12,10 +12,15 @@ type Observation = {close?: number | null; gold_version?: string | null; session
 // Đọc và hiển thị chỉ số của mã trong bảng Gold tổng hợp theo phiên.
 export function GoldContext({symbol, quote}: {symbol: string; quote?: PriceBasis}) {
   const vi = useI18n().locale === "vi";
-  // useQuery quản lý việc tải dữ liệu. queryKey nhận diện kết quả trong bộ nhớ đệm, queryFn là hàm
-  // được gọi để lấy dữ liệu.
-  const query = useQuery({queryKey:["gold-context", symbol], queryFn: async () =>
-    (await api.get<{rows: Observation[]}>("/global-forecasts/context", {params:{symbol}})).data});
+  // Gold snapshots are session-specific. Use the same trading session as the
+  // quote so a US symbol is not compared with a newer Asia-Pacific snapshot.
+  const session = quote?.latest_session?.slice(0, 10) ?? null;
+  // Include the session in the key so switching from an Asia-Pacific latest bar
+  // to a US bar cannot reuse the previous market context from React Query.
+  const query = useQuery({queryKey:["gold-context", symbol, session], queryFn: async () =>
+    (await api.get<{rows: Observation[]}>("/global-forecasts/context", {
+      params: session ? {symbol, session} : {symbol},
+    })).data});
   const row = query.data?.rows[0];
   const mismatch = row && quote && !matchesPrice(quote, { latest_session: row.session.slice(0, 10), close: row.close, data_version: row.gold_version });
   // return chuyển giá trị của biểu thức v == null ? "—" : (v*100).toFixed(2)+"%" về chỗ gọi percent.

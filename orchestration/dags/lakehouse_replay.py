@@ -2,12 +2,18 @@
 
 import os
 from datetime import datetime, timedelta
+from inspect import signature
 from pathlib import PurePosixPath
 
 from airflow import DAG
 from airflow.providers.docker.operators.docker import DockerOperator
 from docker.types import Mount
 
+# Older DockerOperator releases reject labels even though they accept **kwargs.
+_BATCH_OPTIONS = (
+    {"labels": {"stock-lakehouse.project": "stock-lakehouse-ai", "stock-lakehouse.role": "batch"}}
+    if "labels" in signature(DockerOperator.__init__).parameters else {}
+)
 
 def replay(stage, sample):
     logs = PurePosixPath(os.environ["HOST_LOGS_DIR"])
@@ -39,6 +45,7 @@ def replay(stage, sample):
         },
         mount_tmp_dir=False,
         auto_remove="success",
+        **_BATCH_OPTIONS,
         execution_timeout=timedelta(hours=2),
     )
 

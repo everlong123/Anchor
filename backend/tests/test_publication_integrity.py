@@ -177,7 +177,7 @@ def test_live_scoring_requires_a_post_close_observation(repository, monkeypatch,
     bar = pd.DataFrame([{"timestamp": "2026-12-15T02:00Z", "close": 47500.,
                          "symbol": "FPT", "source": "yahoo_http",
                          "ingestion_time": "2026-12-15T04:54Z"}])
-    monkeypatch.setattr(forecast_scoring, "GoldLayer", lambda: SimpleNamespace(read=lambda symbol: bar))
+    monkeypatch.setattr(forecast_scoring, "GoldLayer", lambda: SimpleNamespace(snapshot=None, read=lambda symbol: bar))
     monkeypatch.setattr(forecast_scoring, "_input_reference", lambda *args: (
         pd.Timestamp("2026-12-14T02:00Z"), pd.Timestamp("2026-12-14T09:00Z"), row.reference_close))
     monkeypatch.setattr(forecast_scoring.pd.Timestamp, "now",
@@ -194,6 +194,41 @@ def test_live_scoring_requires_a_post_close_observation(repository, monkeypatch,
     assert run()["scored"] == 1
     assert row.actual_close == 48700.
     assert run()["scored"] == 0
+
+
+@pytest.mark.parametrize(("ticker", "opened"), [
+    ("BHP.AX", datetime(2025, 11, 30, 23)),
+    ("ABBV", datetime(2025, 12, 1, 14, 30)),
+])
+def test_pinned_settlement_reads_only_target_window_and_preserves_receipt(repository, monkeypatch, ticker, opened):
+    from app.lakehouse import catalog
+    from app.services import forecast_scoring
+
+    target = date(2025, 12, 1)
+    reads, receipts = [], []
+    for model in ("linear_regression", "arima"):
+        repository.session.add(Prediction(**payload(
+            symbol=ticker, model_name=model, target_session=target, target_open_at=opened,
+            created_at=datetime(2025, 11, 29), source="auto_eod_batch")))
+    repository.session.flush()
+
+    def read_window(symbol, *, since, until):
+        reads.append((symbol, since, until))
+        frame = pd.DataFrame({"symbol": symbol, "source": "yfinance_python", "timestamp": opened,
+                              "ingestion_time": ["2025-12-01T22:00Z", "2025-12-01T01:00Z"],
+                              "close": [108.0, 90.0]})
+        frame.attrs.update(snapshot_id="snapshot", data_version="v1")
+        return frame
+
+    monkeypatch.setattr(forecast_scoring, "GoldLayer",
+                        lambda: SimpleNamespace(snapshot="snapshot", read_window=read_window))
+    monkeypatch.setattr(forecast_scoring, "has_settled_reference", lambda row: True)
+    monkeypatch.setattr(catalog, "record_evidence",
+                        lambda *args, **kwargs: receipts.append((args[3:5], kwargs["actual"], kwargs["received"])))
+    result = forecast_scoring.score_all(db=repository.session)
+    assert reads == [(ticker, opened.date(), target)]
+    assert result["scored"] == 2
+    assert receipts == [(("snapshot", "v1"), 108.0, "2025-12-01T22:00:00+00:00")] * 2
 
 
 # Bài kiểm thử yêu cầu observation_cutoff('BHP.AX', day) bằng pd.Timestamp('2026-12-15T06:00Z').

@@ -470,8 +470,23 @@ class Batch:
         }
         status = catalog.publish(self.engine, self.key, members, summary)
         if status == "FAILED":
-            raise RuntimeError("No publishable members or benchmark quarantined")
-        return {"snapshot": self.key, "status": status, "approved": summary["approved"]}
+            # A provider outage or a quarantined benchmark must not make all
+            # downstream Airflow tasks fail.  ``catalog.publish`` has already
+            # persisted the rejected membership and left the previous head
+            # untouched.  Consumers pinning this run fall back to that head
+            # in ``catalog.pin`` while the next scheduled run retries fresh
+            # ingestion.  Keep the failed quality result visible in the batch
+            # metadata instead of converting it into an unhandled exception.
+            return {
+                "snapshot": self.key,
+                "status": status,
+                "approved": 0,
+                "published": False,
+                "deferred": True,
+                "fallback_snapshot": self.parent,
+                "reason": "no_publishable_members_or_benchmark_quarantined",
+            }
+        return {"snapshot": self.key, "status": status, "approved": summary["approved"], "published": True}
 
 
 def _start_task(conn, key, stage):
@@ -493,7 +508,10 @@ def start_consumer(stage):
     """A consumer attempt cannot change the status of an already published snapshot."""
     key, _ = catalog.pin()
     if not key:
-        raise RuntimeError("Missing committed snapshot for consumer")
+        # The first batch can be deferred before any snapshot exists.  The
+        # scheduled worker turns this into a successful no-op and the next
+        # run gets a chance to publish once the provider recovers.
+        return None
     engine = catalog.database()
     with engine.begin() as conn:
         conn.execute(
@@ -561,7 +579,16 @@ def execute(stage):
         if result and errors == len(result) and stage in {"silver", "gold"}:
             raise RuntimeError(f"All symbols failed during {stage}")
         status = "PARTIAL_SUCCESS" if errors else "SUCCESS"
-        return {"stage": stage, "batch": batch.key, **metrics}
+        payload = {"stage": stage, "batch": batch.key, **metrics}
+        if stage == "commit_snapshot" and isinstance(result, dict):
+            # Keep publication state visible to the scheduler.  In
+            # particular, a deferred publication is a successful no-op for
+            # Airflow while still carrying the failed quality decision for
+            # audit and retry diagnostics.
+            for name in ("status", "approved", "published", "deferred", "fallback_snapshot", "reason"):
+                if name in result:
+                    payload[name] = result[name]
+        return payload
     except Exception as exc:
         metrics["exception"] = type(exc).__name__
         raise

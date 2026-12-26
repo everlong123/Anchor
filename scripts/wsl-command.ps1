@@ -81,18 +81,22 @@ function Invoke-ProjectWslOnce {
     param(
         [string]$Encoded,
         [string]$Distro,
-        [int]$TimeoutSec
+        [int]$TimeoutSec,
+        [string]$Arguments
     )
 
     $info = New-Object System.Diagnostics.ProcessStartInfo
     $info.FileName = Join-Path $env:SystemRoot "System32\wsl.exe"
-    $info.Arguments = "-d $Distro -u root --cd / -- bash -c `"echo $Encoded | base64 -d | bash`""
+    $info.Arguments = if ($Arguments) { $Arguments } else {
+        "-d $Distro -u root --cd / -- bash -c `"echo $Encoded | base64 -d | bash`""
+    }
     $info.UseShellExecute = $false
     $info.CreateNoWindow = $true
     $info.RedirectStandardOutput = $true
     $info.RedirectStandardError = $true
-    $info.StandardOutputEncoding = New-Object System.Text.UTF8Encoding($false)
-    $info.StandardErrorEncoding = New-Object System.Text.UTF8Encoding($false)
+    $encoding = if ($Arguments) { [System.Text.Encoding]::Unicode } else { New-Object System.Text.UTF8Encoding($false) }
+    $info.StandardOutputEncoding = $encoding
+    $info.StandardErrorEncoding = $encoding
 
     $process = New-Object System.Diagnostics.Process
     $process.StartInfo = $info
@@ -132,8 +136,9 @@ function Invoke-ProjectWslOnce {
         # Wait for the async reads to settle. Without this, a large stdout
         # (verbose compose output) can still be in flight when the function
         # returns, and the next GetResult() call blocks.
-        [void]$stdout.Wait(5000)
-        [void]$stderr.Wait(5000)
+        if (-not $stdout.Wait(5000) -or -not $stderr.Wait(5000)) {
+            return [pscustomobject]@{ Output = @('WSL output did not close.'); ExitCode = -1; Ok = $false; TimedOut = $true }
+        }
 
         $output = ($stdout.GetAwaiter().GetResult() + "`n" + $stderr.GetAwaiter().GetResult()).Replace([string][char]0, "")
         return [pscustomobject]@{

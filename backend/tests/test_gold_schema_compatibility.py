@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 from app.core.exceptions import DataValidationError
-from app.lakehouse.gold_schema import describe, verify
+from app.lakehouse.gold_schema import describe, evolution, verify
 
 
 def contract(fields):
@@ -36,3 +36,15 @@ def test_text_compatibility_does_not_hide_tampering_or_numeric_changes():
                    contract({"symbol": "str"})]:
         with pytest.raises(DataValidationError):
             verify(frame, broken)
+
+
+def test_volume_and_obv_integer_float_representation_is_compatible():
+    before = contract({"volume": "int64", "obv": "int64"})
+    after = contract({"volume": "float64", "obv": "float64"})
+    assert evolution(before, after) == "compatible"
+
+
+def test_unrelated_numeric_type_changes_remain_breaking():
+    before = contract({"close": "int64"})
+    after = contract({"close": "float64"})
+    assert evolution(before, after) == "breaking"

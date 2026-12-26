@@ -29,12 +29,17 @@ export function PipelineStatus({ value }: { value: unknown }) {
   // Định dạng thời gian của lần xử lý để hiển thị trong bảng trạng thái.
   const time = (date?: string) => date ? new Date(date).toLocaleString(vi ? "vi-VN" : "en-GB",
     { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" }) : "—";
-  const afterEod = vi ? "Sau khi nạp dữ liệu, kể cả khi lỗi" : "After EOD, even on failure";
+  const afterCommit = vi ? "Sau khi công bố giá" : "After price publication";
   const steps = [
-    ["eod", vi ? "Nạp dữ liệu cuối phiên" : "End-of-day refresh", vi ? "Theo lịch hoặc kích hoạt thủ công" : "Scheduled or manual"],
-    ["universe_forecast", vi ? "Dự báo và chấm điểm" : "Forecast and score", afterEod],
-    ["quality_gate", vi ? "Kiểm tra chất lượng" : "Data audit", afterEod],
-    ["walk_forward", vi ? "Kiểm định cuốn chiếu" : "Walk-forward tests", vi ? "Khi nạp dữ liệu thành công" : "After successful EOD"],
+    ["silver", vi ? "Chuẩn hóa dữ liệu" : "Clean data", vi ? "Sau khi nạp dữ liệu các thị trường" : "After market ingestion"],
+    ["gold", vi ? "Tổng hợp giá và chỉ báo" : "Build prices and indicators", vi ? "Sau khi đối soát và chốt đầu vào" : "After reconciliation and input freeze"],
+    ["quality_gate", vi ? "Kiểm tra chất lượng" : "Data audit", vi ? "Sau khi tạo dữ liệu Gold" : "After the Gold build"],
+    ["commit_snapshot", vi ? "Công bố giá trên web" : "Publish prices", vi ? "Sau khi kiểm tra chất lượng" : "After the data audit"],
+    ["settle", vi ? "Đối chiếu dự báo với giá thực tế" : "Score predictions against actuals", afterCommit],
+    ["universe_forecast", vi ? "Dự báo từng mã" : "Per-symbol forecasts", afterCommit],
+    ["global_forecast", vi ? "Dự báo bằng mô hình chung" : "Global model forecasts", afterCommit],
+    ["serving", vi ? "Chuẩn bị dữ liệu phục vụ truy vấn" : "Prepare data for queries", afterCommit],
+    ["walk_forward", vi ? "Kiểm định cuốn chiếu" : "Walk-forward tests", afterCommit],
   ];
   return <section className="rounded-lg border border-hairline bg-surface p-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -48,11 +53,14 @@ export function PipelineStatus({ value }: { value: unknown }) {
         <span>{vi ? "Lịch tiếp theo" : "Next scheduled run"} · {!run.enabled ? (vi ? "Tạm dừng" : "Paused")
           : run.next_run ? time(run.next_run) + " (UTC+7)" : (vi ? "Chưa có lịch mới" : "Not yet scheduled")}</span>
       </div>
+      {run.tasks?.commit_snapshot === "success" && <p className="mb-3 text-small text-primary">
+        {vi ? "Giá của các mã đạt kiểm tra đã được công bố trên web." : "Prices for approved symbols are live."}
+      </p>}
       <Details title={vi ? "Tác vụ và điều kiện chạy" : "Tasks and conditions"}>
       {run.run_id && <p className="mb-3 break-all font-mono text-small text-muted">{run.run_id}</p>}
       <p className="mb-3 text-small text-muted">{vi
-        ? "Airflow chạy từng tác vụ một. Ba nhánh sau khi nạp dữ liệu có điều kiện riêng. Tác vụ kiểm tra có thể hoàn tất với cảnh báo."
-        : "Airflow runs one task at a time. Each branch has its own condition. A successful audit task can still report warnings."}</p>
+        ? "Sau khi kiểm tra chất lượng, hệ thống công bố giá của các mã đạt yêu cầu. Dự báo và kiểm định chạy sau đó."
+        : "After the audit, approved prices are published. Forecasts and backtests run afterwards."}</p>
       <ol className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {steps.map(([id, title, note]) => <li key={id} className="rounded-md border border-hairline p-3 text-small">
           <div className="mb-2 text-muted">{id}</div>

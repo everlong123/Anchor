@@ -113,7 +113,9 @@ export function PublishedForecastComparison({
             <tbody>{forecasts.map((row) => (
               <tr key={row.model_name}>
                 <th scope="row" className="font-medium">{modelLabel(row.model_name)}</th>
-                <td className="tabular-nums">{formatPrice(row.reference_close, quoteCurrency)}</td>
+                <td className="tabular-nums">{formatPrice(row.reference_close, quoteCurrency)}
+                  {row.input_session && <span className="block text-xs text-muted">{row.input_session}</span>}
+                </td>
                 <td className="font-semibold tabular-nums">{formatPrice(row.predicted_close, quoteCurrency)}</td>
                 <td className={changeClass(row.predicted_return)}>{formatSignedPercent(row.predicted_return)}</td>
                 <td className="whitespace-nowrap">{dateTime(row.created_at)}</td>

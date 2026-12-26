@@ -354,7 +354,7 @@ def test_failed_or_unverified_providers_cannot_publish_a_new_version(env):
     assert catalog.resolve(engine, key=first)[1] == dict.fromkeys(symbols, "good")
 
 
-def test_failed_benchmark_never_moves_head(env):
+def test_failed_benchmark_never_moves_head(env, monkeypatch):
     engine, store = env
     first, _ = catalog.begin(engine, "good")
     symbols = ["^GSPC", "AAPL"]
@@ -384,8 +384,12 @@ def test_failed_benchmark_never_moves_head(env):
             "candidates": {s: "bad" for s in symbols},
         },
     )
-    with pytest.raises(RuntimeError, match="benchmark quarantined"):
-        batch.commit_snapshot()
+    result = batch.commit_snapshot()
+    assert result["published"] is False
+    assert result["deferred"] is True
+    assert result["reason"] == "no_publishable_members_or_benchmark_quarantined"
+    monkeypatch.setenv("ANCHOR_PIN_RUN", "bad-index")
+    assert catalog.pin() == (first, {s: "good" for s in symbols})
     assert catalog.pin()[0] == first
     from app.services.snapshot_status import batches
 
@@ -449,6 +453,31 @@ def test_worker_quarantines_individual_errors(monkeypatch):
     assert worker.main(["stage", "--stage", "silver"]) == 0
     monkeypatch.setitem(worker.JOBS, "stage", lambda args: {"status": "FAILED"})
     assert worker.main(["stage", "--stage", "commit_snapshot"]) == 1
+    monkeypatch.setitem(worker.JOBS, "stage", lambda args: {
+        "status": "FAILED",
+        "deferred": True,
+        "published": False,
+    })
+    assert worker.main(["stage", "--stage", "commit_snapshot"]) == 0
+
+
+def test_worker_defers_consumers_until_first_snapshot(monkeypatch):
+    from app.core.config import settings
+    from app.services import batch_flow
+    from scripts import run_scheduled_job as worker
+
+    monkeypatch.setattr(settings, "storage_backend", "local")
+    monkeypatch.setattr(worker, "setup_logging", lambda: None)
+    monkeypatch.setattr(worker, "_log_line", lambda line: None)
+    monkeypatch.setattr(batch_flow.catalog, "enabled", lambda: True)
+    monkeypatch.setattr(batch_flow.catalog, "pin", lambda: (None, {}))
+    for job in ("settle", "universe-forecast", "walk-forward"):
+        monkeypatch.setitem(
+            worker.JOBS,
+            job,
+            lambda args: pytest.fail("consumer must not run without a snapshot"),
+        )
+        assert worker.main([job]) == 0
 
 
 def test_duplicate_receipts_are_idempotent_but_corrections_propagate(env):
@@ -742,3 +771,14 @@ def test_parquet_nulls_and_zero_volume():
     assert contracts.digest(gold) == contracts.digest(after)
     after.loc[0, "obv_change"] = 0.0
     assert contracts.digest(gold) != contracts.digest(after)
+
+
+def test_flat_price_history_has_valid_gold_contract():
+    data = make_ohlcv(80)
+    data["close"] = 100.0
+    data["open"] = 100.0
+    data["high"] = 100.0
+    data["low"] = 100.0
+    data["adj_close"] = 100.0
+    gold = contracts.compute(data, data)[0]
+    contracts.validate_features(gold, "AAPL")

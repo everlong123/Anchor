@@ -1,9 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { matchesPrice, distinctInputs } from "../src/lib/priceBasis.ts";
+import { matchesPrice, distinctInputs, forecastStatus } from "../src/lib/priceBasis.ts";
 import { marketFilters, withMarketFilter } from "../src/utils/marketFilters.ts";
 
 const quote = { latest_session: "2026-12-16", close: 326.57, data_version: "v16" };
+
+test("ABBV switches from an archived target to T+1 after a separate forecast publication", () => {
+  const price = { latest_session: "2026-12-22", close: 288.17, data_version: "v22" };
+  const archive = { target_session: "2026-12-21", target_closed: true,
+    forecasts: [{ input_session: "2026-12-18", reference_close: 285.17, data_version: "v18" }] };
+  const next = { target_session: "2026-12-23", target_closed: false,
+    forecasts: [{ input_session: "2026-12-22", reference_close: 288.17, data_version: "v22" }] };
+  assert.equal(forecastStatus(price, archive), "archived");
+  assert.equal(forecastStatus(price, { ...archive, target_closed: null, target_session: price.latest_session }), "archived");
+  assert.equal(forecastStatus(price, next), "current");
+  assert.equal(forecastStatus(price, { ...next, target_closed: true }), "archived");
+  assert.equal(forecastStatus(price, { ...next, forecasts: [...next.forecasts, ...archive.forecasts] }), "mismatch");
+  assert.equal(forecastStatus({ ...price, data_version: "revised" }, next), "mismatch");
+  assert.equal(forecastStatus(price, { ...next, forecasts: [] }), "empty");
+});
 
 test("a different session, price or published snapshot prevents a price comparison", () => {
   assert.equal(matchesPrice(quote, { ...quote, close: 326.57000001 }), true);

@@ -6,6 +6,7 @@ import json
 import os
 import re
 import time
+from difflib import get_close_matches
 from functools import lru_cache
 from typing import Any
 
@@ -54,6 +55,18 @@ STORAGE_QUERY_TERMS = ("bao nhiêu", "bao nhieu", "dung lượng", "dung luong",
                        "file", "object", "size", "count", "trạng thái", "how many", "how much",
                        "bronze", "silver", "gold", "kiến trúc", "architecture")
 
+# Tên doanh nghiệp thường được người dùng gõ thay cho mã niêm yết. Chuẩn hóa
+# trước khi định tuyến để "BIDV" không bị so khớp gần với mã quốc tế "BIDU".
+SYMBOL_ALIASES = {"BIDV": "BID"}
+_TICKER_IDENTITIES = {
+    "BID": "BID là mã cổ phiếu của Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV), niêm yết trên HOSE và định giá bằng VND.",
+    "BIDU": "BIDU là mã cổ phiếu của Baidu, công ty công nghệ Trung Quốc, niêm yết trên Nasdaq và định giá bằng USD.",
+    "VCB": "VCB là mã cổ phiếu của Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank), niêm yết trên HOSE và định giá bằng VND.",
+    "FPT": "FPT là mã cổ phiếu của FPT Corporation, niêm yết trên HOSE và định giá bằng VND.",
+    "AAPL": "AAPL là mã cổ phiếu của Apple, niêm yết trên Nasdaq và định giá bằng USD.",
+    "MSFT": "MSFT là mã cổ phiếu của Microsoft, niêm yết trên Nasdaq và định giá bằng USD.",
+}
+
 
 # WHY THE TREND CODE NEEDS A SENTENCE HERE: `describe_indicators` returns
 # structured facts (a code plus the numbers behind it) so that the same
@@ -93,11 +106,15 @@ class StockAnalysisAgent:
         # resolve trả về ba giá trị. Python gán theo thứ tự để câu hỏi nối tiếp có thể dùng mã và ngữ
         # cảnh từ lượt trước.
         original_message = user_message
+        user_message, alias_symbol = _normalize_symbol_alias(user_message)
         if re.search(r"\b(?:thời tiết|weather forecast|dự báo mưa)\b", user_message, re.I) and not dialogue.instruments(user_message):
             return {**_clarify("Mình hỗ trợ phân tích thị trường tài chính. Bạn muốn xem mã nào?", default_symbol or "AAPL"), "answer_source":"local"}
         capability = capability_reply(user_message, default_symbol)
         if capability:
             return capability
+        identity = _identity_reply(user_message)
+        if identity:
+            return identity
         # Câu hỏi định nghĩa phải được xử lý trước nhánh mô phỏng.
         # Nếu để sau, từ “backtest” trong “drawdown trong backtest là gì”
         # bị hiểu nhầm thành lệnh chạy mô phỏng và trợ lý hỏi lại mã.
@@ -724,6 +741,50 @@ def _guard_clarification(message: str) -> dict[str, Any]:
 
 
 # Xác thực mã theo danh sách cấu hình hoặc danh mục lưu trữ, không chỉ dựa vào hình dạng chuỗi.
+def _normalize_symbol_alias(message: str) -> tuple[str, str | None]:
+    """Replace a known company-name alias with its canonical ticker."""
+    alias = None
+    normalized = message
+    for name, ticker in SYMBOL_ALIASES.items():
+        if re.search(rf"(?<![A-Z0-9.^=\-]){name}(?![A-Z0-9.^=\-])", message, re.I):
+            alias = ticker
+            normalized = re.sub(
+                rf"(?<![A-Z0-9.^=\-]){name}(?![A-Z0-9.^=\-])",
+                ticker,
+                message,
+                flags=re.I,
+            )
+            break
+    return normalized, alias
+
+
+def _identity_reply(message: str) -> dict[str, Any] | None:
+    """Answer deterministic ticker identity questions without market retrieval."""
+    folded = fold_text(message).strip(" ?!.,")
+    match = re.fullmatch(
+        r"(?:ma|mã|ticker|co phieu|cổ phiếu)?\s*([A-Z][A-Z0-9.\-=]{1,14})\s*(?:la gi|là gì|la ma gi|là mã gì|la co phieu gi|là cổ phiếu gì)",
+        folded,
+        re.I,
+    )
+    if not match:
+        return None
+    code = SYMBOL_ALIASES.get(match[1].upper(), match[1].upper())
+    if not _is_valid_ticker(code):
+        return None
+    answer = _TICKER_IDENTITIES.get(code)
+    if not answer:
+        return {
+            "assistant_message": f"{code} là mã giao dịch trong danh mục Anchor. Anchor chưa có hồ sơ doanh nghiệp đủ tin cậy để mô tả thêm.",
+            "answer_source": "local", "tools": [], "tool_count": 0,
+            "suggested_questions": [f"Giá {code}", f"Phân tích kỹ thuật {code}"],
+        }
+    return {
+        "assistant_message": answer,
+        "answer_source": "local", "tools": [], "tool_count": 0,
+        "suggested_questions": [f"Giá {code}", f"Phân tích kỹ thuật {code}"],
+    }
+
+
 def _is_valid_ticker(symbol: object) -> bool:
     """Check whether a string is a real, supported ticker — not a noise word.
 
@@ -776,6 +837,7 @@ _NOT_CODES = set(
     "cao thap la bao hien moi hom ngay gan dong mo cua nao nay do ra sao thi nhu va voi theo "
     "co phieu cho trong tren tang giam bao nhieu the nao gi khi tu den luc bang trung binh "
     "xem tra hoi check xin lay tim mua ban tinh cap hien tai san giao dich du lieu "
+    "hello hi hey alo thanks thank good morning afternoon evening day"
     "stock price of for the today on is at and with model models".split()
 )
 
@@ -833,8 +895,12 @@ def _unknown_target(message: str) -> re.Match | None:
     if opinion and opinion["code"].upper().lstrip("$") not in ALL_SYMBOLS:
         return opinion
     short = _SHORT_REQUEST.fullmatch(message)
-    if short and short["code"].upper() in _MARKET_SUFFIXES and not _is_valid_ticker(short["code"]):
-        return short
+    if short and short["code"].lower() not in _NOT_CODES and not _is_valid_ticker(short["code"]):
+        # A bare typo such as "aacd?" has no price/analysis prefix. Only
+        # intercept it when the catalog has a close match, so normal one-word
+        # conversation does not become a stock lookup by accident.
+        if short["code"].upper() in _MARKET_SUFFIXES or _similar_tickers(short["code"]):
+            return short
     for pattern in (_TARGET, _BEFORE_PRICE):
         for match in pattern.finditer(message):
             code = match["code"].upper().lstrip("$")
@@ -857,6 +923,46 @@ def _unknown_target(message: str) -> re.Match | None:
     return None
 
 
+def _edit_distance(left: str, right: str) -> int:
+    """Return the minimum insert/delete/substitute edits between two tickers."""
+    previous = list(range(len(right) + 1))
+    for left_index, left_char in enumerate(left, 1):
+        current = [left_index]
+        for right_index, right_char in enumerate(right, 1):
+            current.append(min(
+                current[-1] + 1,
+                previous[right_index] + 1,
+                previous[right_index - 1] + (left_char != right_char),
+            ))
+        previous = current
+    return previous[-1]
+
+
+def _similar_tickers(code: str) -> list[str]:
+    """Return close catalog matches for a mistyped ticker, without choosing one."""
+    normalized = code.upper().lstrip("$")
+    if len(normalized) < 3:
+        return []
+    # Include archived symbols as well as the curated universe. A typo should be
+    # useful for every instrument Anchor can actually query, not only AACD/ACAD.
+    def ranked(candidates: set[str]) -> list[str]:
+        if not candidates:
+            return []
+        same_length = sorted(value for value in candidates if len(value) == len(normalized))
+        if same_length:
+            close = get_close_matches(normalized, same_length, n=len(same_length), cutoff=0.72)
+            if close:
+                return sorted(close, key=lambda value: (_edit_distance(normalized, value), close.index(value)))[:3]
+        return get_close_matches(normalized, sorted(candidates), n=3, cutoff=0.72)
+
+    curated = ranked(set(ALL_SYMBOLS))
+    if curated:
+        return curated
+    # Only touch the storage catalog when the curated universe has no match;
+    # ordinary one-word messages should not trigger a lakehouse listing.
+    return ranked(set(stored_symbols()))
+
+
 def _ask_code(code: str) -> dict[str, Any]:
     # Một hậu tố có thể ứng với nhiều cổ phiếu. Chỉ đưa ví dụ, không tự chọn thay người dùng.
     examples = markets.GROUPS.get(code, [])[:3]
@@ -864,12 +970,10 @@ def _ask_code(code: str) -> dict[str, Any]:
     if examples:
         market = markets.NAMES.get(code, code)
         question += f"Bạn muốn xem thị trường {market} hay một cổ phiếu cụ thể? Ví dụ {', '.join(examples)}."
-    elif len(code) >= 3 and (similar := sorted({
-        code[:i] + letter + code[i:] for i, letter in enumerate(code)
-        if code[:i] + letter + code[i:] in ALL_SYMBOLS
-    })):
-        # Một ký tự lặp có thể đã bị gõ thiếu. Chỉ gợi ý, không tự đổi mã.
-        examples = similar[:3]
+    elif (similar := _similar_tickers(code)):
+        # Gợi ý được tạo từ toàn bộ danh mục bằng so khớp gần đúng: thiếu ký tự,
+        # thừa ký tự và đảo vị trí đều được hỗ trợ; không tự đổi mã.
+        examples = similar
         question += f"Bạn có muốn hỏi {' hay '.join(examples)} không? Nếu là mã khác, bạn gửi mã đầy đủ nhé."
     else:
         question += "Bạn kiểm tra lại ký hiệu hoặc gửi mã đầy đủ giúp mình nhé."

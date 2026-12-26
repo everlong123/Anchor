@@ -9,12 +9,19 @@ from __future__ import annotations
 
 import os
 from datetime import datetime, timedelta
+from inspect import signature
 from pathlib import PurePosixPath
 
 from airflow import DAG
 from airflow.providers.docker.operators.docker import DockerOperator
 from docker.types import Mount
 
+# Provider 3.14.1 forwards unknown kwargs to BaseOperator, which rejects labels.
+# On those versions stop-all identifies jobs by command, network and bind mount.
+_BATCH_OPTIONS = (
+    {"labels": {"stock-lakehouse.project": "stock-lakehouse-ai", "stock-lakehouse.role": "batch"}}
+    if "labels" in signature(DockerOperator.__init__).parameters else {}
+)
 
 BATCH_IMAGE = os.environ.get("AIRFLOW_BATCH_IMAGE", "stock-lakehouse-backend:latest")
 # Tra 'AIRFLOW_BATCH_NETWORK' trong os.environ. Nếu thiếu khóa, BATCH_NETWORK nhận
@@ -77,11 +84,14 @@ def _job(task_id: str, args: list[str], trigger_rule: str = "all_success") -> Do
     return DockerOperator(
         task_id=task_id,
         trigger_rule=trigger_rule,
+        # The local executor has one slot. Publish before other consumers use it.
+        priority_weight=2 if task_id == "universe_forecast" else 1,
         image=BATCH_IMAGE,
         command=["python", "scripts/run_scheduled_job.py", *args],
         docker_url="unix://var/run/docker.sock",
         network_mode=BATCH_NETWORK,
         auto_remove="success",
+        **_BATCH_OPTIONS,
         mount_tmp_dir=False,
         mounts=_mounts(),
         environment={**BATCH_ENV, "BATCH_RUN_ID": "{{ run_id }}",
@@ -161,6 +171,7 @@ with DAG(
         docker_url="unix://var/run/docker.sock",
         network_mode=BATCH_NETWORK,
         auto_remove="success",
+        **_BATCH_OPTIONS,
         mount_tmp_dir=False,
         mounts=_source_mounts("app", "scripts", "tests/fixtures"),
         # DATABASE_URL rỗng để SQLAlchemy dùng địa chỉ mysql của mạng Compose.

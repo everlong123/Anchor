@@ -1,5 +1,17 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { predictModel, trainModel } from "@/api/forecasting";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchPublishedForecasts, predictModel, trainModel } from "@/api/forecasting";
+
+// Forecasts are published per symbol after the price snapshot has already changed.
+export function usePublishedForecasts(symbol: string) {
+  return useQuery({
+    queryKey: ["published-forecasts", symbol],
+    queryFn: () => fetchPublishedForecasts(symbol),
+    staleTime: 60_000,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+    retry: 1,
+  });
+}
 
 // Cung cấp riêng trạng thái và thao tác huấn luyện, dự báo cho cùng mã và mô hình.
 export function useForecast(symbol: string, modelName: string) {

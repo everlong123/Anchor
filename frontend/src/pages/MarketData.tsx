@@ -18,6 +18,8 @@ import { Download, X } from "lucide-react";
 import { useMarket } from "@/hooks/useMarket";
 import { useStocks } from "@/hooks/useStocks";
 import { csvUrl, fetchCompare, fetchStats } from "@/api/stocks";
+import { fetchSystemStatus } from "@/api/agent";
+import { priceRefreshInProgress } from "@/lib/publication";
 import { CandlestickChart } from "@/components/charts/CandlestickChart";
 import { VolumeChart } from "@/components/charts/DashboardCharts";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -165,6 +167,14 @@ export function MarketDataPage() {
 
   // Tải các phiên giao dịch của mã theo khoảng thời gian.
   const query = useStocks(activeSymbol, interval, startDate);
+  const status = useQuery({
+    queryKey: ["system-status"],
+    queryFn: fetchSystemStatus,
+    enabled: query.data?.latest?.data_status === "stale",
+    refetchInterval: 60_000,
+    retry: 1,
+  });
+  const updating = status.isSuccess && priceRefreshInProgress(status.data.airflow);
 
   // useEffect chạy phần xử lý sau khi React cập nhật giao diện. Mảng phụ thuộc ở cuối quyết định khi
   // nào hiệu ứng cần chạy lại.
@@ -470,7 +480,7 @@ export function MarketDataPage() {
 
         aside={
           <>
-            <span className="rounded border border-hairline bg-surface-2 px-2 py-1 font-mono text-small font-semibold text-ink">
+            <span className="symbol-chip">
               {activeSymbol}
             </span>
             <a className="btn btn-outline btn-sm" href={csvUrl(activeSymbol, interval)}>
@@ -484,8 +494,15 @@ export function MarketDataPage() {
       {latest?.data_status === "stale" ? (
         <p role="status" className="border-l-2 border-negative pl-3 text-small text-negative">
           {locale === "vi"
-            ? `Dữ liệu lịch sử chưa được cập nhật. Phiên cuối: ${latest.latest_session ?? latest.timestamp.slice(0, 10)}. Cần kiểm tra nguồn hoặc trạng thái giao dịch của mã này.`
-            : `Historical data has not been updated. Latest session: ${latest.latest_session ?? latest.timestamp.slice(0, 10)}. Check the data source or listing status.`}
+            ? `Phiên gần nhất của ${activeSymbol} là ngày ${latest.latest_session ?? latest.timestamp.slice(0, 10)}. `
+            : `The latest published session for ${activeSymbol} is ${latest.latest_session ?? latest.timestamp.slice(0, 10)}. `}
+          {updating
+            ? (locale === "vi"
+              ? "Hệ thống đang cập nhật dữ liệu thị trường. Trang sẽ tự làm mới khi có dữ liệu mới."
+              : "Market data is updating. This page will refresh when new data is published.")
+            : (locale === "vi"
+              ? "Dữ liệu lịch sử chưa được cập nhật. Hãy kiểm tra nguồn dữ liệu hoặc trạng thái giao dịch của mã này."
+              : "Historical data is out of date. Check the data source or listing status.")}
         </p>
       ) : null}
 

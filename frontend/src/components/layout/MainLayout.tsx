@@ -11,6 +11,7 @@ import { useI18n, t } from "@/lib/i18n";
 // Ghép các vùng điều hướng, bảng giá và nội dung của tuyến hiện tại.
 export function MainLayout() {
   const location = useLocation();
+  const isAgent = location.pathname === "/agent";
   const { symbol, isUnpublished } = useMarket();
   const blocked = ["/", "/market", "/analysis", "/forecast"].includes(location.pathname)
     && isUnpublished(symbol);
@@ -26,7 +27,7 @@ export function MainLayout() {
 
       <main id="content"
         key={location.pathname}
-        className="shell page-enter min-w-0 flex-1 py-4 sm:py-6"
+        className={isAgent ? "agent-page min-w-0 flex-1" : "shell page-enter min-w-0 flex-1 py-4 sm:py-6"}
       >
         {blocked ? (
           <p role="status" className="panel p-5">

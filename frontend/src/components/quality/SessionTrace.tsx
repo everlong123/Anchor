@@ -95,8 +95,12 @@ function TracePanel({initial, initialVersion}: {initial: string; initialVersion:
   const labels: Record<string,string> = vi ? {open:"Mở cửa", high:"Cao nhất", low:"Thấp nhất", close:"Đóng cửa", adj_close:"Đóng cửa điều chỉnh", volume:"Khối lượng", market_return:"Lợi suất thị trường"} : {};
   const age = a?.received_at ? a.arrived-Date.parse(a.received_at) : undefined;
   const duration = t?.received_at && v?.published_at ? Date.parse(v.published_at)-Date.parse(t.received_at) : undefined;
-  return <section id="session-trace" className="scroll-mt-20 min-w-0 space-y-4 rounded-lg border border-hairline bg-surface-2 p-4 text-sm sm:p-5">
-    <h2 className="section-title">{vi?"Truy xuất nguồn gốc dữ liệu":"Session lineage"}</h2>
+  return <section id="session-trace" className="scroll-mt-20 min-w-0 space-y-4 rounded-lg border border-hairline bg-surface p-4 text-sm shadow-xs sm:p-5">
+    <div>
+      <p className="section-kicker">{vi ? "Theo phiên" : "Session-specific"}</p>
+      <h2 className="section-title mt-1">{vi?"Truy xuất nguồn gốc dữ liệu":"Session lineage"}</h2>
+      <p className="mt-1 text-small text-muted">{vi ? "Tra cứu để xác định phiên bản và liên kết Bronze → Silver → Gold có bằng chứng." : "Look up a session to verify the Bronze → Silver → Gold links and their evidence."}</p>
+    </div>
     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
       <form onSubmit={e => {
         e.preventDefault();

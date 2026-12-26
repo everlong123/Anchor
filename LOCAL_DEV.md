@@ -37,8 +37,33 @@ powershell -ExecutionPolicy Bypass -File .\stop-all.ps1
 ```
 
 Không cần `-All`: mặc định dừng backend, frontend, workers, tác vụ cập nhật,
-Docker containers và WSL, giữ nguyên dữ liệu. `-DevOnly` chỉ dừng ứng dụng/tác vụ
-và giữ Docker/WSL. `start-all` bật lại các tác vụ đã tắt ở lần dừng trước.
+Docker containers (kể cả cron cũ và batch Airflow tạo riêng) và WSL, giữ nguyên dữ liệu.
+`-DevOnly` chỉ dừng ứng dụng/tác vụ Windows và giữ Docker/WSL. `start-all` bật lại
+keepalive của WSL; task `Stock-LH-DailyRefresh` cũ vẫn tắt vì Airflow quản lý lịch.
+
+Bấm `start-all.bat` lần nữa sẽ kiểm tra cú pháp Python trong `backend/app` trước khi
+khởi động lại backend/frontend. Nếu có lỗi cú pháp, cửa sổ hiện tệp và dòng lỗi,
+phiên đang chạy được giữ nguyên. Sau đó launcher kiểm tra và bổ sung
+các dịch vụ hạ tầng bị thiếu bằng Compose; không ngắt pipeline đang khỏe, không
+chạy thêm một bản web/backend. Image batch chỉ build khi chưa có hoặc truyền
+`-RebuildBatch`. Khi Airflow đang cập nhật, launcher giữ nguyên các container và
+hoãn việc build lại image theo yêu cầu đến khi bạn chạy lại lệnh sau khi cập nhật xong.
+Nếu WSL không nhận lệnh, launcher thử lại và giữ phiên hiện có.
+Thao tác start/stop được khóa
+chung để không chạy chồng. Nếu API hoặc Vite thoát khi khởi động, launcher hiện
+cuối log và dừng các ứng dụng vừa mở. Nếu Ubuntu đã chạy từ trước, launcher
+giữ hạ tầng trong WSL. Nếu launcher vừa bật Ubuntu, nó dừng cả stack khi lỗi.
+Khi nhấp đúp tệp `.bat`, cửa sổ giữ thông báo lỗi để đọc.
+
+Launcher kiểm tra các tệp DAG trong container Airflow và chờ bộ lập lịch nhận
+`lakehouse_daily`. Nếu có lỗi nạp, thông báo sẽ chỉ ra tệp cần kiểm tra. Nếu
+bạn đã tạm dừng lịch cập nhật giá, launcher hiển thị cảnh báo và giữ nguyên lựa chọn đó.
+
+Khi chỉ có distro project hoạt động, `stop-all` shutdown VM và chờ `vmmemWSL`
+biến mất. Nếu có distro khác đang chạy thì chỉ dừng `Ubuntu-24.04`; RAM của VM
+dùng chung có thể vẫn còn. Lưu ý: terminate distro sẽ ngắt mọi workload bên trong
+`Ubuntu-24.04`, kể cả workload khác nếu dùng chung distro này. Dừng pipeline không có nghĩa
+là lượt chạy đã hoàn thành; metadata có thể còn trạng thái chạy khi job bị ngắt.
 
 ---
 

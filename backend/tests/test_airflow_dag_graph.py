@@ -5,11 +5,35 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import MagicMock
 
+import pytest
+
 DAG = Path(__file__).resolve().parents[2] / "orchestration" / "dags" / "lakehouse_daily.py"
 
 
+def test_launcher_requires_current_dag_imports_but_respects_pause(monkeypatch, capsys):
+    daily = SimpleNamespace(is_active=True, is_paused=True, has_import_errors=False)
+    db = SimpleNamespace(get_current=lambda name: daily)
+    bag = SimpleNamespace(dags={"lakehouse_daily": object()}, import_errors={})
+    monkeypatch.setitem(sys.modules, "airflow.models", SimpleNamespace(
+        DagBag=lambda **kwargs: bag, DagModel=db,
+    ))
+    check = runpy.run_path(str(DAG.parents[1] / "check_dags.py"))["main"]
+    assert check() == 0
+    assert "paused" in capsys.readouterr().out
+    daily.is_active = False
+    assert check() == 1
+    daily.is_active = True
+    bag.import_errors["/opt/airflow/dags/lakehouse_daily.py"] = "Traceback\nTypeError: labels"
+    assert check() == 2
+    assert "lakehouse_daily.py: TypeError: labels" in capsys.readouterr().out
+    bag.import_errors.clear()
+    bag.dags.clear()
+    assert check() == 2
+
+
 # Bài kiểm thử yêu cầu tasks['walk_forward']['trigger_rule'] bằng 'all_success'.
-def test_dag_file_orders_batch_jobs(monkeypatch):
+@pytest.mark.parametrize("supports_labels", [False, True])
+def test_dag_file_orders_batch_jobs(monkeypatch, supports_labels):
     dag = MagicMock()
     tasks = {}
     edges = set()
@@ -18,6 +42,8 @@ def test_dag_file_orders_batch_jobs(monkeypatch):
     class Task:
         # Khi tạo đối tượng, __init__ gắn các giá trị ban đầu vào self.id.
         def __init__(self, **kwargs):
+            if not supports_labels and "labels" in kwargs:
+                raise TypeError("Docker provider 3.14.1 rejects labels")
             self.id = kwargs["task_id"]
             tasks[self.id] = kwargs
 
@@ -26,9 +52,13 @@ def test_dag_file_orders_batch_jobs(monkeypatch):
             edges.add((self.id, other.id))
             return other
 
+    class LabeledTask(Task):
+        def __init__(self, *, labels=None, **kwargs):
+            super().__init__(labels=labels, **kwargs)
+
     monkeypatch.setitem(sys.modules, "airflow", SimpleNamespace(DAG=dag))
     monkeypatch.setitem(sys.modules, "airflow.providers.docker.operators.docker",
-                        SimpleNamespace(DockerOperator=Task))
+                        SimpleNamespace(DockerOperator=LabeledTask if supports_labels else Task))
     monkeypatch.setitem(sys.modules, "docker.types", SimpleNamespace(Mount=dict))
     monkeypatch.setenv("AUTO_PREDICT_ENABLED", "true")
     monkeypatch.delenv("MINIO_HOST_IP", raising=False)
@@ -49,9 +79,13 @@ def test_dag_file_orders_batch_jobs(monkeypatch):
     assert all(mount["read_only"] for mount in quality["mounts"])
     assert {m["target"] for m in quality["mounts"]} == {"/app/app", "/app/scripts", "/app/tests/fixtures"}
     assert all(config["max_active_runs"] == 1 for config in schedules.values())
+    ownership = {"stock-lakehouse.project": "stock-lakehouse-ai", "stock-lakehouse.role": "batch"}
+    assert all(task.get("labels") == (ownership if supports_labels else None) for task in tasks.values())
     groups = {f"ingest_{g}" for g in ("vn", "us", "international", "crypto")}
     chain = ["silver", "reconcile", "freeze", "gold", "quality_gate", "commit_snapshot"]
     consumers = {"universe_forecast", "global_forecast", "settle", "serving", "walk_forward"}
+    assert all(tasks["universe_forecast"]["priority_weight"] > tasks[name]["priority_weight"]
+               for name in consumers - {"universe_forecast"})
     assert edges == ({("initialize", g) for g in groups} | {(g, "silver") for g in groups}
                      | set(zip(chain, chain[1:])) | {("commit_snapshot", t) for t in consumers})
     for name in consumers:
@@ -88,6 +122,7 @@ def test_dag_file_orders_batch_jobs(monkeypatch):
                                 | set(zip(chain, chain[1:])) | {("commit_snapshot", "serving")})
         extra = ["--sample"] if dag_id == "lakehouse_replay_sample" else []
         for name, task in definitions.items():
+            assert task.get("labels") == (ownership if supports_labels else None)
             assert task["entrypoint"] == "python"
             assert task["command"] == ["-m", "scripts.rehearse_daily", "--stage", name, *extra]
             assert task["environment"]["REPLAY_RUN_ID"] == "{{ run_id }}"

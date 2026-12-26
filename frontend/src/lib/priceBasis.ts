@@ -27,3 +27,20 @@ export function distinctInputs(rows: ForecastBasis[]) {
   }
   return [...inputs.values()];
 }
+
+export function forecastStatus(quote?: PriceBasis, publication?: {
+  target_session: string | null;
+  target_closed?: boolean | null;
+  forecasts: ForecastBasis[];
+}) {
+  if (!publication?.forecasts.length) return "empty";
+  const target = publication.target_session;
+  // The last saved forecast can belong to a completed session, even during a new run.
+  if (publication.target_closed || (target && quote?.latest_session && target <= quote.latest_session)) {
+    return "archived";
+  }
+  if (!target || !quote || !distinctInputs(publication.forecasts).every(input => matchesPrice(quote, input))) {
+    return "mismatch";
+  }
+  return "current";
+}

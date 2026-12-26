@@ -11,6 +11,12 @@ import sqlalchemy as sa
 from sqlalchemy.dialects.mysql import DATETIME
 
 metadata = sa.MetaData()
+
+
+class NoApprovedSnapshotError(RuntimeError):
+    """The requested batch has no committed PASS/WARNING membership."""
+
+
 head = sa.Table(
     "lake_head",
     metadata,
@@ -166,7 +172,7 @@ def resolve(engine=None, *, cutoff=None, key=None):
             ).all()
         )
         if not versions:
-            raise RuntimeError("No approved snapshot for requested batch")
+            raise NoApprovedSnapshotError("No approved snapshot for requested batch")
         return key, versions
 
 
@@ -182,7 +188,19 @@ def pin():
     run = os.getenv("ANCHOR_PIN_RUN")
     engine = database()
     if run:
-        key = batch_id(run)
+        requested = batch_id(run)
+        try:
+            # A consumer normally pins the batch that launched it.  If the
+            # publication was deferred because every candidate was rejected,
+            # that batch has no committed head and cannot be resolved.  Keep
+            # consumers useful by falling back to the last committed snapshot.
+            return requested, _approved(engine, requested).copy()
+        except NoApprovedSnapshotError:
+            # Only an uncommitted/deferred batch is expected here.  Keep
+            # connection and query failures visible to the caller so a real
+            # catalog outage still fails the task and can be retried.
+            with engine.connect() as conn:
+                key = current(conn)
     else:
         with engine.connect() as conn:
             key = current(conn)

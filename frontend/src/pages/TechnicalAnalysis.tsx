@@ -160,7 +160,7 @@ export function TechnicalAnalysisPage() {
         section={t("nav.data", locale)}
         title={t("analysis.title", locale)}
         aside={
-          <span className="rounded border border-hairline bg-surface-2 px-2 py-1 font-mono text-small font-semibold text-ink">
+          <span className="symbol-chip">
             {symbol}
           </span>
         }

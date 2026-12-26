@@ -29,9 +29,9 @@ export function Loading({
     return (
       <div className={cn("flex w-full flex-col gap-2", className)} role="status" aria-busy="true">
         <span className="sr-only">{message}</span>
-        <div className="skeleton h-3 w-1/3 rounded" />
-        <div className="skeleton h-3 w-2/3 rounded" />
-        <div className="skeleton h-3 w-1/2 rounded" />
+        <div className="skeleton h-3 w-1/3 rounded-sm" />
+        <div className="skeleton h-3 w-2/3 rounded-sm" />
+        <div className="skeleton h-3 w-1/2 rounded-sm" />
       </div>
     );
   }

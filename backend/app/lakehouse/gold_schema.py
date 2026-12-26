@@ -8,6 +8,11 @@ import pandas as pd
 from app.core.exceptions import DataValidationError
 
 VERSION = "1.0.0"
+# ``volume`` and ``obv`` are counts, but their physical Parquet dtype depends
+# on the provider.  Yahoo and Spark commonly materialize them as ``float64``
+# while older Gold manifests stored integral values as ``int64``.  The logical
+# contract is unchanged when only this representation changes.
+NUMERIC_REPRESENTATION_FIELDS = frozenset({"volume", "obv"})
 LINEAGE = {
     "ema_12": ["silver.close"],
     "ema_26": ["silver.close"],
@@ -30,6 +35,19 @@ LINEAGE = {
 }
 
 
+def _compatible_field_type(name, before, after):
+    """Return whether a field's type change preserves its logical meaning."""
+    if before == after:
+        return True
+    if name not in NUMERIC_REPRESENTATION_FIELDS:
+        return False
+    try:
+        return all(pd.api.types.is_numeric_dtype(pd.api.types.pandas_dtype(value))
+                   for value in (before, after))
+    except (TypeError, ValueError):
+        return False
+
+
 def describe(frame):
     if not frame.columns.is_unique:
         raise DataValidationError("Duplicate Gold column")
@@ -47,9 +65,16 @@ def describe(frame):
 def evolution(before, after):
     if before["version"].split(".")[0] != after["version"].split(".")[0]:
         return "breaking"
-    if not before["fields"].items() <= after["fields"].items():
+    old_fields = before["fields"]
+    new_fields = after["fields"]
+    if set(old_fields) - set(new_fields):
         return "breaking"
-    return "additive" if before["fields"] != after["fields"] else "compatible"
+    if any(
+        not _compatible_field_type(name, old_fields[name], new_fields[name])
+        for name in set(old_fields) & set(new_fields)
+    ):
+        return "breaking"
+    return "additive" if set(old_fields) != set(new_fields) else "compatible"
 
 
 def verify(frame, schema):

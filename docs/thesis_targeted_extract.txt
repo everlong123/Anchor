@@ -1,0 +1,280 @@
+P6: XÂY DỰNG NỀN TẢNG DATA LAKEHOUSE PHÂN TÍCH VÀ DỰ BÁO CHỨNG KHOÁN THỜI GIAN THỰC ỨNG DỤNG HỌC SÂU VÀ AI AGENT
+P16: XÂY DỰNG NỀN TẢNG DATA LAKEHOUSE PHÂN TÍCH VÀ DỰ BÁO CHỨNG KHOÁN THỜI GIAN THỰC ỨNG DỤNG HỌC SÂU VÀ AI AGENT
+P24: Tên đề tài: Xây dựng nền tảng Data Lakehouse phân tích và dự báo chứng khoán thời gian thực ứng dụng học sâu và AI Agent
+P37: 5. Đánh giá loại: .................................................................................................................
+P46: Tên đề tài: Xây dựng nền tảng Data Lakehouse phân tích và dự báo chứng khoán thời gian thực ứng dụng học sâu và AI Agent
+P59: 5. Đánh giá loại: .................................................................................................................
+P65: Em xin chân thành cảm ơn ThS. Trần Quang Khải đã hướng dẫn em từ khi xây dựng môi trường thử nghiệm đến khi phân tích kết quả. Những góp ý của thầy giúp em trình bày đầy đủ kết quả kiểm định ngoài mẫu, kể cả khi chiến lược cho lợi nhuận thấp hơn phương án mua và giữ.
+P66: Em xin cảm ơn quý thầy cô Khoa Công nghệ Thông tin đã trang bị cho em kiến thức về cơ sở dữ liệu, phân tích dữ liệu, học máy và kiểm thử phần mềm. Em cũng cảm ơn các bạn cùng lớp đã dành thời gian trao đổi và góp ý trong quá trình em thực hiện đề tài.
+P67: Phạm vi kiểm chứng trên thị trường Việt Nam còn hạn chế do mức độ bao phủ của các nguồn dữ liệu miễn phí. Em mong nhận được góp ý của quý thầy cô để tiếp tục hoàn thiện phương pháp và hệ thống.
+P78: Tên đề tài: Xây dựng nền tảng Data Lakehouse phân tích và dự báo chứng khoán thời gian thực ứng dụng học sâu và AI Agent
+P81: Phần lý thuyết khảo sát kiến trúc kho dữ liệu, các mô hình dự báo và phương pháp đánh giá chiến lược giao dịch. Phần thực hành vận dụng các nội dung này để xây dựng nền tảng thu thập dữ liệu chứng khoán, dự báo giá và kiểm định chiến lược.
+P85: • Khảo sát hồi quy tuyến tính, ARIMA và mạng LSTM (Long Short-Term Memory) để dự báo giá. Dữ liệu được chia theo thời gian. Các bộ chuẩn hóa được hiệu chỉnh trên tập huấn luyện. Cách dự báo nhiều phiên phụ thuộc vào từng mô hình.
+P86: • Đánh giá chiến lược bằng mô phỏng giao dịch trên dữ liệu lịch sử (backtest), khớp lệnh ở phiên kế tiếp và tính cả phí giao dịch lẫn trượt giá. Kiểm định theo cửa sổ trượt (walk-forward) được dùng để so sánh hiệu quả ngoài mẫu với chiến lược mua và giữ.
+P91: • Xây dựng ba nhóm mô hình dự báo giá, hai chiến lược giao dịch và công cụ kiểm định walk-forward trên nhiều mã. Lưu dự báo để đối chiếu với giá thực tế.
+P94: • Viết kiểm thử để kiểm tra cách tính lãi lỗ, đánh giá dự báo và tách dữ liệu theo thời gian.
+P99: Đối tượng và phạm vi nghiên cứu
+P102: Kết quả dự kiến đạt được
+P109: Chương 6: Kiểm thử và đánh giá kết quả
+P111: Kết quả đạt được
+P112: Ưu điểm và hạn chế của đề tài
+P113: Hướng phát triển
+P123: 3. Đối tượng và phạm vi nghiên cứu xvii
+P125: 3.2. Phạm vi nghiên cứu xvii
+P128: 4.2. Hướng tiếp cận kiểm thử chiến lược giao dịch xvii
+P131: 6. Kết quả dự kiến đạt được xviii
+P152: 2.3.2. Mô hình ARIMA 7
+P153: 2.3.3. Mạng LSTM 7
+P155: 2.3.5. Xác định biến mục tiêu theo thời điểm dự báo 8
+P156: 2.4. Kiểm thử chiến lược giao dịch 8
+P159: 2.4.3. Năm chỉ số đánh giá chiến lược 9
+P161: 2.5. Phương pháp kiểm định walk-forward 10
+P183: 3.4.2. Bốn chỉ số đánh giá dự báo 19
+P188: 3.5.3. Kiểm định walk-forward đa mã 22
+P203: 4.3.2. Tầng Gold: đặc trưng và biến mục tiêu 29
+P208: 4.4.3. Mô hình ARIMA 31
+P209: 4.4.4. Mạng LSTM 31
+P217: 4.6. Cài đặt phương pháp kiểm định walk-forward 33
+P220: 4.7.2. Giới hạn thời gian xử lý và dung lượng kết quả 34
+P234: 5.1.3. Kết quả đánh giá trên tập kiểm tra 40
+P240: 5.3. Phương pháp kiểm định walk-forward 42
+P242: 5.3.2. Điều kiện đánh giá theo độ dài cửa sổ 43
+P246: 5.4.3. Đối chiếu kết quả qua nhật ký công cụ 44
+P247: CHƯƠNG 6: KIỂM THỬ VÀ ĐÁNH GIÁ KẾT QUẢ 45
+P248: 6.1. Kiểm thử tự động 45
+P249: 6.1.1. Phạm vi và kết quả 45
+P250: 6.1.2. Ba kiểm thử ảnh hưởng đến kết quả mô phỏng 45
+P251: 6.2. Đánh giá bộ dự báo 46
+P252: 6.2.1. Kết quả trên tập kiểm tra 46
+P254: 6.3. Đánh giá chiến lược trên một mã 47
+P255: 6.3.1. Kết quả backtest trên AAPL 47
+P257: 6.4. Đánh giá chiến lược trên nhiều mã 49
+P259: 6.4.2. Kết quả đo được 49
+P260: 6.4.3. Phân tích kết quả 50
+P263: 6.5. Đánh giá chất lượng dữ liệu 53
+P264: 6.6. Đánh giá trợ lý AI 54
+P265: 6.7. Đánh giá hiệu năng và khả năng vận hành 54
+P266: 6.8. Đánh giá tổng hợp 54
+P269: 1. Kết quả đạt được 57
+P273: 2. Ưu điểm và hạn chế của đề tài 57
+P275: 2.2. Hạn chế 58
+P276: 3. Hướng phát triển 58
+P294: Hình 4.2. Kiến trúc LSTM dự báo giá AAPL 32
+P298: Hình 5.1. Mô hình LSTM dùng chung cho nhiều mã 40
+P308: Hình 6.6. Phạm vi kiểm tra chất lượng dữ liệu 54
+P317: Bảng 3.4. Kết quả kiểm định chiến lược 18
+P318: Bảng 3.5. Đặc trưng và biến mục tiêu 19
+P319: Bảng 3.6. Các chỉ số đánh giá dự báo 20
+P320: Bảng 3.7. Các chỉ số đánh giá chiến lược 21
+P327: Bảng 4.5. Cơ chế tối ưu và phạm vi áp dụng 36
+P329: Bảng 5.1. Kết quả dự báo giá AAPL trên tập kiểm tra 40
+P331: Bảng 6.1. Số trường hợp kiểm thử theo nhóm 45
+P332: Bảng 6.2. Kết quả mô phỏng SMA 20/50 trên AAPL 47
+P333: Bảng 6.3. Kiểm định walk-forward trên 102 mã 50
+P336: Bảng 6.6. Đối chiếu kết quả với mục tiêu đề tài 55
+P337: Bảng 6.7. MAE dự báo giá đóng cửa năm 2026 (USD) 56
+P338: Bảng KL.1. Hướng phát triển của đề tài 59
+P340: Bảng B.1. Mục tiêu và căn cứ đánh giá 63
+P344: Khi nhà cung cấp sửa lại giá một phiên, kết quả tính từ chuỗi giá mới có thể khác kết quả đã công bố. Khóa luận xây dựng Anchor để lưu lại dữ liệu đã dùng cho mỗi dự báo và cho phép đối chiếu số liệu người dùng nhận được qua trợ lý AI. Kho dữ liệu khảo sát gồm 966 mã thuộc 14 nhóm thị trường. Dữ liệu giá được cập nhật theo lô ở cấp phiên ngày và có thể tra cứu theo yêu cầu.
+P347: Trên các tập kiểm tra của AAPL, tỷ lệ dự báo đúng hướng của hồi quy tuyến tính, ARIMA và LSTM lần lượt là 52,53%, 51,17% và 44,69%. Khi bổ sung dữ liệu của cổ phiếu cùng nhóm vào hồi quy Ridge, sai số chỉ thấp hơn cách giữ nguyên giá đóng cửa ở hai trong năm mã thử nghiệm.
+P348: Kiểm định walk-forward trên 102 mã thu được 3.722 cửa sổ so sánh. Chiến lược giao cắt SMA và chiến lược RSI có mức sụt giảm trung vị nhỏ hơn mua và giữ, nhưng chỉ vượt lợi nhuận của phương án này trên 9,8% và 14,7% số mã.
+P349: Từ khóa: Data Lakehouse, chứng khoán, dự báo giá, kiểm định walk-forward, trợ lý AI.
+P352: Khi kết hợp nhiều nguồn giá cổ phiếu, cùng một phiên có thể được ghi theo múi giờ hoặc đơn vị giá khác nhau. Một số nguồn còn trả về bản ghi trùng. Nếu chuỗi giá chưa được điều chỉnh sau chia tách, các chỉ báo như SMA và RSI có thể phản ánh thay đổi về đơn vị giá thay vì biến động của thị trường. Việc lưu nguồn và lịch sử xử lý vì thế cần thiết để giải thích kết quả phân tích.
+P353: Để tìm lại nguyên nhân khi hai kết quả khác nhau, Anchor lưu dữ liệu qua ba tầng Bronze, Silver và Gold theo kiến trúc Medallion [7]. Người vận hành có thể đối chiếu bản ghi đầu vào với chuỗi đã làm sạch và đặc trưng dùng cho dự báo.
+P354: Một nguồn sai lệch khác xuất hiện khi chọn tham số và đánh giá chiến lược trên cùng giai đoạn [14]. Trong khóa luận, các cửa sổ kiểm tra luôn đi sau giai đoạn huấn luyện. Tín hiệu cuối phiên chỉ có thể dẫn đến lệnh ở phiên kế tiếp.
+P356: Mục tiêu của đề tài là xây dựng kho dữ liệu chứng khoán có thể truy vết theo phiên bản và trợ lý AI cho phép kiểm tra nguồn gốc số liệu. Dự báo giá và kiểm định chiến lược là hai ứng dụng dùng chung kho dữ liệu này.
+P357: Để đạt mục tiêu này, em thực hiện sáu nhiệm vụ sau.
+P360: • Đánh giá hồi quy tuyến tính, ARIMA và LSTM trên tập kiểm tra tách theo thời gian, sử dụng MAE, RMSE, MAPE và tỷ lệ dự báo đúng hướng.
+P362: • Kiểm định walk-forward trên mẫu cổ phiếu được phân tầng theo nhóm thị trường.
+P363: • Xây dựng giao diện và trợ lý hội thoại, kiểm tra tham số trước khi gọi công cụ và đối chiếu kết quả với dịch vụ tính toán.
+P364: 3. Đối tượng và phạm vi nghiên cứu
+P367: 3.2. Phạm vi nghiên cứu
+P368: Phạm vi khảo sát gồm dữ liệu, mô hình, chiến lược và môi trường vận hành.
+P370: • Ba mô hình chính gồm hồi quy tuyến tính, ARIMA và LSTM. Thử nghiệm bổ sung dùng hồi quy Ridge để khảo sát dữ liệu ngữ cảnh. Mô hình ngôn ngữ hỗ trợ lựa chọn công cụ trong hội thoại.
+P371: • Hai chiến lược mô phỏng chỉ mở vị thế mua và giữ tối đa một vị thế tại mỗi thời điểm. Phạm vi khảo sát loại trừ bán khống và giao dịch ký quỹ.
+P374: Khóa luận khảo sát ba vấn đề liên quan trực tiếp đến việc kiểm tra kết quả phân tích.
+P376: ARIMA diễn tả quan hệ giữa các quan sát và sai số trong quá khứ [6], [12]. LSTM học cách cập nhật trạng thái ghi nhớ khi nhận thêm một quan sát [11]. Khi đánh giá hai cách tiếp cận này, cần nêu rõ mốc thời gian chia tập [5]. Chẳng hạn, hai mô hình dự báo cùng mã AAPL vẫn có thể được đánh giá trên những ngày khác nhau nếu một mô hình cần nhiều phiên hơn để tạo đầu vào.
+P377: 4.2. Hướng tiếp cận kiểm thử chiến lược giao dịch
+P381: Anchor dùng tệp manifest liệt kê các phân vùng Parquet để đọc lại một phiên bản dữ liệu. Khi người dùng hỏi về một chỉ báo, nhật ký ghi tên công cụ, tham số và kết quả để đối chiếu với dữ liệu của phiên tương ứng.
+P387: • Thực nghiệm sử dụng dữ liệu thị trường từ các nhà cung cấp bên ngoài. Kết quả được lưu để đối chiếu. Các phép tính kéo dài được thực hiện ngoài luồng phục vụ yêu cầu của giao diện.
+P388: • Đối chiếu lợi nhuận và mức sụt giảm của từng chiến lược với phương án mua và giữ trên cùng kỳ đánh giá. Phụ lục B chỉ ra mục tiêu tương ứng với từng kết quả và vị trí có thể tra cứu bằng chứng.
+P389: 6. Kết quả dự kiến đạt được
+P390: Sản phẩm dự kiến gồm kho dữ liệu có phiên bản, dịch vụ phân tích và giao diện tích hợp trợ lý AI. Các tiêu chí đánh giá gồm khả năng đọc lại dữ liệu, kiểm tra lời gọi công cụ, đối chiếu chỉ báo, đo sai số dự báo và so sánh chiến lược với phương án mua và giữ.
+P395: Cùng một mã và khoảng thời gian, hai biểu đồ có thể cho kết quả khác nhau nếu một nơi dùng giá đã điều chỉnh sau chia tách còn nơi kia dùng giá gốc. Chênh lệch này cũng ảnh hưởng đến chỉ báo và thời điểm xuất hiện tín hiệu giao dịch.
+P396: Để tìm nguyên nhân, người phân tích cần biết giá đến từ đâu, được thu thập lúc nào và đã qua những bước xử lý nào. Khi so sánh mô hình, họ còn cần biết mỗi mô hình được đánh giá trên những phiên nào.
+P398: Trong đề tài, “thời gian thực” chỉ khả năng cập nhật theo lịch hoặc theo yêu cầu và trả kết quả sau mỗi đợt nạp. Anchor sử dụng dữ liệu OHLCV theo ngày. Hệ thống chưa xử lý luồng giao dịch theo từng lần khớp lệnh, nên độ trễ còn phụ thuộc vào nhà cung cấp và lịch nạp.
+P400: Bảng 1.1 đối chiếu cách LEAN [18], Zipline [23] và Backtrader [4] mô phỏng giao dịch với cách Delta Lake [8] và Iceberg [1] quản lý bảng dữ liệu. Gemini API [10] hỗ trợ gọi công cụ khi người dùng đặt câu hỏi. Với Anchor, yêu cầu chung là từ một kết quả mô phỏng có thể tìm lại chuỗi giá và điều kiện khớp lệnh đã dùng.
+P406: • Tính toán bộ chỉ báo kỹ thuật và đặc trưng phái sinh phục vụ mô hình, đồng thời xây dựng biến mục tiêu mà không làm lộ thông tin tương lai.
+P407: • Huấn luyện, so sánh và đánh giá ba mô hình dự báo trên các tập kiểm tra được tách theo cùng quy tắc thời gian, kèm bốn chỉ số đánh giá và biểu đồ trực quan.
+P408: • Mô phỏng giao dịch có tính phí và trượt giá. Hệ thống theo dõi giá trị danh mục, tính mức sụt giảm lớn nhất và so sánh kết quả với phương án mua và giữ trên cùng chuỗi giá.
+P409: • Kiểm định chiến lược ngoài mẫu bằng phương pháp walk-forward trên quy mô đa mã, lấy mẫu phân tầng theo nhóm thị trường.
+P410: • Trả lời câu hỏi bằng tiếng Việt và ghi lại tên công cụ, tham số cùng kết quả đã dùng để trả lời.
+P411: • Giao diện web gồm chín trang phục vụ tra cứu, phân tích kỹ thuật, lọc mã, xem và đối chiếu dự báo, đánh giá chiến lược, hội thoại và theo dõi hệ thống.
+P414: • Tính tái lập: chạy lại pipeline trên cùng dữ liệu đầu vào phải cho ra cùng kết quả đầu ra.
+P417: • Kiểm tra tự động các quy tắc có thể làm thay đổi kết quả phân tích.
+P423: Khi người dùng xem RSI, giao diện React gửi mã chứng khoán, lựa chọn chỉ báo và chu kỳ tính qua tham số rsi_period. Dịch vụ chỉ báo đọc chuỗi giá đã xử lý và trả kết quả cho giao diện (Hình 1.1).
+P437: • Tầng Gold lưu chỉ báo và đặc trưng dùng cho phân tích. Khi tạo tập huấn luyện, hệ thống tách các cột mục tiêu khỏi đầu vào mô hình.
+P449: Mỗi sàn có múi giờ, lịch giao dịch và ngày nghỉ riêng. Hệ thống dùng múi giờ của sàn để xác định ngày giao dịch của từng bản ghi, sau đó đối chiếu với các phiên có trong lịch sử của mã. Bước này hạn chế việc gán một bản ghi sang ngày khác khi chuyển đổi múi giờ.
+P453: Mỗi lượt kiểm tra xử lý một phần danh sách mã để giới hạn số yêu cầu mạng. Kết quả và vị trí đã kiểm tra được lưu trên đĩa, nhờ đó lượt tiếp theo có thể tiếp tục sau khi hệ thống khởi động lại.
+P457: 2.3.2. Mô hình ARIMA
+P458: Trong ARIMA(p, d, q), p là bậc tự hồi quy, d là số lần lấy sai phân và q là bậc trung bình trượt [6], [12]. Với cấu hình (5, 1, 0), mô hình lấy sai phân giá một lần và dùng năm độ trễ của chuỗi sai phân. Dự báo giá được tính từ mức giá đã biết và phần thay đổi dự báo.
+P459: 2.3.3. Mạng LSTM
+P460: LSTM duy trì trạng thái ghi nhớ qua các bước thời gian [11]. Các cổng quyết định phần thông tin được giữ lại, cập nhật và đưa ra ở mỗi bước [17]. Với AAPL, mạng nhận 60 phiên liên tiếp, mỗi phiên có chín biến. Từ đầu ra cuối cùng của tầng LSTM thứ hai, mô hình ước lượng tỷ số giữa giá đóng cửa phiên kế tiếp và giá đóng cửa phiên hiện tại. Hình 2.2 đối chiếu đầu vào và đầu ra của ba mô hình ở Bảng 5.1.
+P464: Dữ liệu được chia theo thứ tự thời gian. Tập huấn luyện dùng để ước lượng tham số, tập kiểm định hỗ trợ chọn thời điểm dừng và tập kiểm tra dành cho đánh giá cuối cùng. Nếu xáo trộn trước khi chia, một số quan sát dùng để huấn luyện có thể nằm sau ngày cần dự báo [5], [14].
+P465: Bộ chuẩn hóa được hiệu chỉnh trên tập huấn luyện. Các tham số thu được dùng lại cho tập kiểm định và tập kiểm tra. Nếu ước lượng lại tham số từ dữ liệu của các kỳ này, phép đánh giá sẽ sử dụng thông tin chưa có tại thời điểm huấn luyện.
+P466: 2.3.5. Xác định biến mục tiêu theo thời điểm dự báo
+P467: Để dự báo giá đóng cửa phiên kế tiếp, hệ thống ghép các đặc trưng của phiên hiện tại với giá đóng cửa của phiên sau bằng phép dịch chuỗi close.shift(-1). Giá của phiên sau chỉ dùng làm biến mục tiêu. Giá, khối lượng và các chỉ báo đầu vào đều được xác định từ thông tin đã có đến hết phiên hiện tại (Bảng 3.5).
+P470: 2.4. Kiểm thử chiến lược giao dịch
+P479: 2.4.3. Năm chỉ số đánh giá chiến lược
+P480: Tổng lợi nhuận đo mức thay đổi của vốn trong kỳ. Để tính hệ số Sharpe [20], bộ mô phỏng dùng trung bình và độ lệch chuẩn mẫu của lợi suất theo phiên, giả định lãi suất phi rủi ro bằng 0 và quy đổi theo năm. Mức sụt giảm lớn nhất cho biết danh mục từng giảm bao nhiêu so với đỉnh vốn trước đó (Bảng 3.7).
+P482: Với phương án mua và giữ, nhà đầu tư mua cổ phiếu đầu kỳ rồi giữ đến cuối kỳ. So sánh lợi nhuận và mức sụt giảm trên cùng giai đoạn cho biết chiến lược đánh đổi bao nhiêu lợi nhuận để hạn chế rủi ro.
+P483: Bộ mô phỏng và bộ kiểm định walk-forward dùng chung mô-đun tính lợi nhuận mua và giữ. Nhờ đó, mốc so sánh ở cả hai phép đo đều dùng cùng các phiên giao dịch, mức phí và quy tắc khớp lệnh.
+P484: 2.5. Phương pháp kiểm định walk-forward
+P486: Chọn và đánh giá tham số trên cùng một giai đoạn có thể làm kết quả phụ thuộc quá nhiều vào giai đoạn đó [14]. Trong kiểm định walk-forward, mỗi cửa sổ kiểm tra nằm ngay sau cửa sổ huấn luyện. Sau mỗi lượt, cả hai cửa sổ cùng dịch về phía trước.
+P487: Trong phép đo ở Chương 6, tham số SMA và RSI được giữ cố định qua các lượt. Cửa sổ huấn luyện cung cấp lịch sử để tính chỉ báo đầu kỳ và đo kết quả trong mẫu. Lợi nhuận ngoài mẫu được tính riêng sau phí và trượt giá.
+P493: Giá và chỉ báo thay đổi sau mỗi phiên. Thay vì huấn luyện lại mô hình ngôn ngữ sau mỗi lần cập nhật giá, máy chủ gọi hàm để đọc dữ liệu từ kho [10]. Nhật ký lưu tên hàm, tham số và kết quả.
+P496: Khi lập kế hoạch với Gemini, máy chủ có thể gửi câu hỏi, mã liên quan, mô tả công cụ và tối đa bốn lượt hội thoại gần nhất. Mỗi lượt được giới hạn ở 1.200 ký tự của người dùng và 1.800 ký tự của trợ lý. Ngữ cảnh có thể kèm tên công cụ, tham số, lời gọi và yêu cầu đang chờ. Khi rà soát, Gemini có thể nhận tên công cụ, mã, trạng thái kết quả (thành công, rỗng hoặc lỗi) và các phương án bổ sung. Khi tổng hợp, máy chủ có thể gửi đến Gemini các đoạn bằng chứng đã chọn và định dạng, tối đa 1.100 ký tự mỗi đoạn.
+P504: Máy chủ tính chỉ báo một lần và cung cấp kết quả cho cả bảng số liệu lẫn biểu đồ. Khi quy tắc tính thay đổi, hai thành phần giao diện vẫn sử dụng cùng một kết quả.
+P510: • Lọc mã theo thị trường, so sánh dự báo đã công bố, xem lại đường dự báo và đối chiếu kết quả với giá thực tế khi có dữ liệu.
+P512: • Xem báo cáo kiểm định walk-forward đa mã theo phân phối, theo nhóm thị trường và theo từng mã.
+P514: • Theo dõi trạng thái bảy dịch vụ, số lượng bản ghi theo từng tầng và kết quả kiểm tra chất lượng dữ liệu.
+P518: • Theo dõi lịch sử huấn luyện mô hình cùng các chỉ số đánh giá trên tập kiểm tra của từng lần chạy.
+P520: • Xem kết quả của bảy phép kiểm tra chất lượng dữ liệu và tra cứu lịch sử kiểm tra.
+P527: 5. Khi đánh giá dự báo, hệ thống tìm giá đóng cửa trong Gold theo đúng mã và phiên mục tiêu.
+P558: Bảng model_runs lưu thông tin huấn luyện theo mã và tên mô hình. Các mốc thời gian, đặc trưng, siêu tham số, chỉ số đánh giá và đường dẫn tệp có thể để trống. Danh sách đặc trưng và tham số được tuần tự hóa thành chuỗi JSON trong cột văn bản (Bảng 3.3).
+P561: Bảng 3.4. Kết quả kiểm định chiến lược
+P568: Lợi suất và biên độ trong phiên phản ánh biến động giá gần nhất. Các đường trung bình và RSI mô tả xu hướng, còn các đặc trưng nâng cao bổ sung thông tin về động lượng và khối lượng. Trong quy trình chuẩn, bộ tạo đặc trưng không nhận chuỗi dữ liệu vĩ mô bên ngoài. Các biến mục tiêu của phiên kế tiếp được tách khỏi đầu vào (Bảng 3.5).
+P569: Bảng 3.5. Đặc trưng và biến mục tiêu
+P570: 3.4.2. Bốn chỉ số đánh giá dự báo
+P571: MAE cho biết dự báo lệch trung bình bao nhiêu đơn vị giá. RMSE cũng đo bằng đơn vị giá nhưng nhạy hơn với sai số lớn. MAPE biểu thị sai số theo phần trăm của giá thực tế, với mẫu số tối thiểu là 10⁻⁸. Khi tính tỷ lệ đúng hướng, hệ thống lấy giá đóng cửa phiên trước làm mốc để so sánh hướng dự báo với hướng thực tế, bỏ các quan sát không hữu hạn và các phiên có giá thực tế không đổi (Bảng 3.6).
+P572: Bảng 3.6. Các chỉ số đánh giá dự báo
+P574: Đối với các mô hình riêng theo mã, thư mục quản lý mô hình (model registry) lưu thông tin phiên bản, tham số, chỉ số đánh giá và đường dẫn đến các tệp tương ứng. Kết quả dự báo trên tập kiểm tra được lưu dưới dạng Parquet. Các tệp này cho phép tra cứu lại kết quả đánh giá khi cơ sở dữ liệu quan hệ tạm thời không khả dụng.
+P575: Sau bước đánh giá, hệ thống có thể huấn luyện lại mô hình trên toàn bộ dữ liệu hợp lệ để phục vụ dự báo. Dịch vụ dự báo nạp mô hình đã lưu và ước tính ngày giao dịch kế tiếp từ lịch sử. Kết quả đủ điều kiện được công bố để trang Tổng quan và trang Dự báo AI tra cứu. Yêu cầu suy luận trực tiếp đi qua một API riêng.
+P576: Khi công bố dự báo, hệ thống ghi giá dự báo, phiên mục tiêu, phiên bản mô hình và phiên bản dữ liệu vào bảng predictions. Sau khi phiên mục tiêu kết thúc, hệ thống tìm giá đóng cửa trong Gold theo đúng mã và ngày giao dịch. Nếu có giá hợp lệ, hệ thống tính sai số tuyệt đối và đối chiếu hướng biến động so với giá đóng cửa phiên trước. Nếu chưa có giá, dự báo vẫn ở trạng thái chờ (Hình 3.5).
+P584: Tỷ lệ thắng và hệ số lợi nhuận phản ánh hai khía cạnh khác nhau của các giao dịch đã đóng. Tỷ lệ thắng đếm số giao dịch có lãi, còn hệ số lợi nhuận so sánh tổng tiền lãi với giá trị tuyệt đối của tổng tiền lỗ. Một chiến lược có thể thắng ở đa số giao dịch nhưng vẫn lỗ nếu vài khoản thua đủ lớn. Vì vậy, bộ mô phỏng báo cáo cả hai chỉ số cùng với tổng lợi nhuận, hệ số Sharpe và mức sụt giảm lớn nhất (Bảng 3.7).
+P585: Bảng 3.7. Các chỉ số đánh giá chiến lược
+P586: 3.5.3. Kiểm định walk-forward đa mã
+P587: Lợi nhuận trên một mã có thể chịu ảnh hưởng lớn từ xu hướng riêng của cổ phiếu trong giai đoạn khảo sát. Để đánh giá khả năng khái quát, khóa luận kiểm định ngoài mẫu trên nhiều mã thuộc các nhóm thị trường khác nhau.
+P588: Kiểm định trên nhiều mã mất khoảng hai phút. Hệ thống ghi kết quả vào tệp để API trả về báo cáo ngay khi người dùng mở trang. Nếu tệp chưa được tạo, API thông báo tình trạng và trả về lệnh để chạy kiểm định.
+P590: Bảng 3.8 phân loại 26 công cụ đã đăng ký theo năm nhóm nghiệp vụ. Yêu cầu làm rõ (clarify_request) thuộc bước lập kế hoạch. Khả năng trả kết quả phụ thuộc vào nguồn dữ liệu và phạm vi truy cập. Trợ lý tra cứu tài liệu bằng chỉ mục cục bộ kết hợp tìm kiếm theo từ khóa và véc-tơ. Các phép tính trên chuỗi giá dùng trực tiếp dịch vụ nghiệp vụ.
+P592: Khi người dùng yêu cầu so sánh mô hình trên AAPL, trợ lý gọi compare_models. Công cụ này lấy kết quả từ ForecastingService và chỉ xếp hạng khi có ít nhất hai phiên mục tiêu chung và có MAE của phương án giữ nguyên giá. Vì vậy, không thể dùng trực tiếp các chỉ số trên những tập phiên khác nhau ở Bảng 5.1 để xếp hạng. Trong Hình 3.6, mũi tên liền biểu diễn lời gọi và mũi tên nét đứt biểu diễn kết quả trả về.
+P597: TanStack Query dùng mã cổ phiếu trong khóa truy vấn để phân biệt dữ liệu giữa các mã. Trang Dự báo AI đọc kết quả đã công bố và đường dự báo đã lưu. Liên kết đến trang Kiểm chứng cho phép đối chiếu dự báo Global LSTM với giá thực tế khi đến hạn.
+P607: Gói app/api chuyển yêu cầu backtest đến BacktestService.run(). Dịch vụ gọi bộ mô phỏng trong app/backtesting và có thể chuyển tác vụ sang tiến trình con qua app/core. Khi cần lưu kết quả, dịch vụ ghi tệp JSON và gọi BacktestRepository để lưu vào cơ sở dữ liệu. Mũi tên nét đứt trong Hình 4.1 hướng về gói được sử dụng. Bảng 4.2 tóm tắt nhiệm vụ của các gói mã nguồn.
+P621: Bộ phát hiện sai lệch thang giá xét hai dấu hiệu. Dấu hiệu thứ nhất là mức thay đổi bất thường giữa các trung vị tính trên cửa sổ trượt. Dấu hiệu thứ hai là sự chênh lệch giữa giá trung vị của một phần ba đầu chuỗi và một phần ba cuối chuỗi, tính theo tỷ số. Chỉ cần một trong hai dấu hiệu vượt ngưỡng tương ứng, hệ thống đánh dấu chuỗi để kiểm tra. Bộ kiểm thử có 14 trường hợp, gồm cả chuỗi bị sai thang giá và chuỗi có biến động mạnh do giao dịch.
+P624: Hệ thống đối chiếu hai bản ghi của cùng phiên dựa trên khối lượng, giá cuối cùng và khoảng giá từ thấp nhất đến cao nhất. Bản ghi giữa phiên thường có khối lượng nhỏ hơn và khoảng giá nằm trong khoảng giá của cả phiên. Bộ kiểm tra ghi nhận cặp bản ghi để truy vết. Bộ kiểm thử có 17 trường hợp đánh giá cách nhận diện này.
+P628: Tệp mô tả lần xử lý ghi nhận đầu vào và kết quả biến đổi. Các bản ghi bị loại có thể được lưu ở vùng _errors cùng nguyên nhân. Thống kê được hiểu theo từng lần xử lý vì các lần nạp lại có thể bao phủ cùng một khoảng dữ liệu.
+P629: 4.3.2. Tầng Gold: đặc trưng và biến mục tiêu
+P631: Mỗi lần tạo lại Gold, hệ thống bắt đầu từ các cột gốc của Silver và tính lại chỉ báo. Nếu giữ các cột đặc trưng của lần chạy trước, kết quả có thể phụ thuộc vào thứ tự chạy.
+P633: Hệ thống kiểm tra từng mã ở ba phạm vi. Với từng phiên, hệ thống kiểm tra giá, khối lượng, thứ tự thời gian và khả năng trùng bản ghi. Giữa các tầng và các nguồn, hệ thống đối chiếu giá đóng cửa của cùng phiên. Về thời điểm, hệ thống kiểm tra độ mới của dữ liệu và nhận diện bản ghi ngày được thu thập khi phiên còn diễn ra. Kết quả ghi rõ mã và loại sai lệch để có thể kiểm tra lại (Bảng 4.3).
+P642: Trên 375 điểm kiểm tra của AAPL, hồi quy tuyến tính đạt MAE 3,018 đơn vị giá, RMSE 4,282 đơn vị giá và MAPE 1,088%. Mô hình dự báo đúng hướng biến động ở 52,53% số điểm kiểm tra.
+P643: 4.4.3. Mô hình ARIMA
+P644: Anchor sử dụng lớp ARIMA của statsmodels [21] với cấu hình (5, 1, 0). Ở mỗi bước kiểm tra, mô hình chỉ sử dụng các quan sát có trước phiên cần dự báo.
+P645: Sau khi ước lượng tham số trên tập huấn luyện, hệ thống bổ sung các quan sát thuộc tập kiểm định. Với mỗi phiên kiểm tra, ARIMA dự báo một bước rồi mới tiếp nhận giá thực tế của phiên đó để cập nhật trạng thái. Các tham số không được ước lượng lại ở từng bước.
+P646: Để đánh giá hướng biến động, hệ thống so sánh giá dự báo và giá thực tế với cùng mức giá đóng cửa của phiên trước. Trong lần đánh giá ở Bảng 5.1, ARIMA đạt tỷ lệ đúng hướng 51,17% trên tập kiểm tra gồm 383 điểm dự báo.
+P647: 4.4.4. Mạng LSTM
+P648: Mô hình LSTM của AAPL nhận dữ liệu của 60 phiên liên tiếp, mỗi phiên có chín biến. Hai tầng LSTM có 64 đơn vị mỗi tầng. Trong Hình 4.2, mũi tên ngang giữa các bước của cùng một tầng biểu diễn trạng thái truyền qua thời gian. Đầu ra của tầng thứ nhất ở từng phiên là đầu vào của tầng thứ hai. Chỉ đầu ra cuối cùng của tầng thứ hai được đưa qua dropout rồi đến lớp tuyến tính.
+P650: Hình 4.2. Kiến trúc LSTM dự báo giá AAPL
+P651: Khi huấn luyện, dropout ở giữa hai tầng LSTM và trước lớp tuyến tính có xác suất 0,2. Mô hình dừng học nếu hàm mất mát trên tập kiểm định không giảm sau năm vòng liên tiếp. Khi dự báo, hệ thống khôi phục tỷ số giá rồi nhân với giá đóng cửa hiện tại.
+P652: Dự báo tỷ số giữa giá đóng cửa kế tiếp và giá hiện tại giúp biểu diễn biến động theo thang tương đối. Đầu vào và biến mục tiêu được chuẩn hóa riêng bằng MinMaxScaler. Mô hình sử dụng thuật toán Adam để tối thiểu hóa sai số bình phương trung bình.
+P653: Trên 320 phiên kiểm tra của AAPL ở Bảng 5.1, LSTM đạt MAE 3,277 USD, RMSE 4,607 USD, MAPE 1,139% và dự báo đúng hướng 44,69%.
+P655: Hồi quy tuyến tính và LSTM riêng dùng giá vừa dự báo để cập nhật đầu vào của bước kế tiếp. Sai số có thể tích lũy qua các bước đệ quy. Với ARIMA, hệ thống yêu cầu mô hình dự báo theo số bước chỉ định. Global LSTM dự báo trực tiếp lợi suất lôgarit tại bốn kỳ hạn.
+P656: Trang Dự báo AI đọc kết quả đã công bố theo mã và cho phép xem lại đường dự báo đã lưu. Việc mở trang hoặc đổi mã chỉ làm thay đổi dữ liệu cần tra cứu.
+P658: Sau huấn luyện, hệ thống đăng ký phiên bản theo mã và tên mô hình, lưu tệp mô hình cùng siêu dữ liệu về tham số và kết quả đánh giá. Với hồi quy tuyến tính và LSTM riêng, các bộ chuẩn hóa đã hiệu chỉnh cũng được lưu để dùng khi suy luận.
+P666: Bộ kiểm thử có 12 trường hợp về hạch toán danh mục và 6 trường hợp về phương án mua và giữ. Khi toàn bộ vị thế đã đóng, tổng lãi lỗ sau phí phải khớp với biến động vốn trong phạm vi sai số số học.
+P669: 4.6. Cài đặt phương pháp kiểm định walk-forward
+P670: Mỗi lượt kiểm định walk-forward gồm một giai đoạn tham chiếu (cửa sổ huấn luyện) và một giai đoạn kiểm tra tiếp theo. Với các chiến lược có tham số cố định, giai đoạn đầu cung cấp lịch sử để tính chỉ báo và đánh giá trong mẫu.
+P677: Các công cụ có thể chạy song song. Sau khi Gemini lập kế hoạch, máy chủ có thể yêu cầu mô hình chọn thêm một lời gọi nếu đã thực thi dưới sáu lời gọi, còn ít nhất một giây và có nguồn thay thế. Khi còn thời gian và có bằng chứng, máy chủ có thể gửi câu hỏi cùng bằng chứng để Gemini tổng hợp. Bước này loại kết quả lỗi, lượt tìm tài liệu rỗng và thông tin nội bộ về dự án, trừ hướng dẫn công khai. Máy chủ kiểm tra phần diễn giải trước khi ghép với kết quả truy xuất.
+P678: 4.7.2. Giới hạn thời gian xử lý và dung lượng kết quả
+P679: Theo cấu hình mặc định, bước lập kế hoạch có giới hạn 5 giây, có thể tăng lên 18 giây ở nhánh hội thoại. Bước sinh văn bản có giới hạn 6 giây. Nhánh dùng mô hình ngôn ngữ nằm trong giới hạn 45 giây và toàn yêu cầu trong 75 giây. Các mốc này có phạm vi lồng nhau.
+P680: Máy chủ lưu tối đa 32.000 ký tự đầu của cả danh sách kết quả công cụ sau khi chuyển thành văn bản và thêm ghi chú nếu đã rút gọn. Thành phần ToolCallDisplay hiển thị bản xem trước. Để đối chiếu đầy đủ, cần dùng lại tham số và phiên bản dữ liệu của lượt gọi.
+P691: TanStack Query lưu kết quả theo khóa truy vấn. Số lần thử lại phụ thuộc vào truy vấn và loại lỗi, có thể bằng không. Trang Dự báo AI không có nút huấn luyện. Yêu cầu POST /api/v1/forecast/train trả mã HTTP 403 nếu máy chủ chưa cấu hình mã xác thực cho người vận hành hoặc yêu cầu thiếu mã hợp lệ.
+P695: Để hạn chế tranh chấp tài nguyên, hệ thống tách tác vụ tương tác khỏi tác vụ nền, lưu tạm dữ liệu đã đọc và giới hạn số phân vùng cần truy cập (Bảng 4.5).
+P696: Bảng 4.5. Cơ chế tối ưu và phạm vi áp dụng
+P697: Hai lần kiểm định đa mã có lưu thời gian thực hiện được trình bày ở Bảng 4.6. Các số đo này gắn với từng chiến lược và tập dữ liệu khảo sát. Chưa có phép đo đối chứng cùng điều kiện để định lượng mức cải thiện của từng cơ chế.
+P707: Airflow lập lịch lakehouse_daily lúc 08 giờ 30 và 21 giờ 30 UTC mỗi ngày. Tác vụ silver chờ cả bốn nhánh nạp. Sau khi commit_snapshot chốt phiên bản, năm tác vụ có thể chạy độc lập (Hình 4.5). Tác vụ universe_forecast dùng tùy chọn --no-train. Việc huấn luyện lại Global LSTM được lập lịch riêng vào thứ Bảy đầu tiên của tháng.
+P713: Trong các phiên bản AAPL được đánh giá, hồi quy tuyến tính dùng 21 biến và LSTM riêng dùng 9 biến. Danh sách ứng viên hiện có lần lượt 23 và 10 biến, gồm cả lợi suất thị trường. Bộ huấn luyện chọn các biến có dữ liệu. ARIMA sử dụng chuỗi giá đóng cửa.
+P714: Ba tập kiểm tra AAPL kết thúc ở các mốc khác nhau. Hồi quy tuyến tính có 375 phiên mục tiêu từ 28/05/2025 đến 20/11/2026. ARIMA có 383 phiên từ 13/05/2025 đến 18/11/2026. LSTM cần một cửa sổ 60 phiên nên chỉ có 320 phiên từ 13/08/2025 đến 18/11/2026. Vì vậy, Bảng 5.1 mô tả kết quả mỗi lần chạy, chưa cho phép so sánh theo từng cặp dự báo trên cùng ngày.
+P716: Mỗi lượt dự báo ứng với một mã, một mô hình và một phiên mục tiêu. Hệ thống lưu riêng kết quả chạy thử và các dự báo đã công bố trước giờ mở cửa.
+P717: Hệ thống kiểm tra giá tham chiếu trên phiên bản Gold tại thời điểm công bố. Giá dùng để đánh giá phải là giá đóng cửa của phiên mục tiêu, được thu thập sau giờ đóng cửa của thị trường. Dự báo tiếp tục chờ nếu chưa có giá hợp lệ.
+P718: Lúc 07 giờ 20 ngày 16/12/2026 (giờ Việt Nam), hệ thống đã xác minh 1.448 dự báo cho các phiên trước. Sau khi loại 38 lượt đứng giá, còn 704 trong 1.410 lượt đúng hướng (49,93%). Mã có nhiều dự báo đóng góp nhiều lượt hơn.
+P720: Global LSTM dùng chung bộ mã hóa 32 đơn vị cho nhiều mã. Mỗi cửa sổ gồm 20 phiên, mỗi phiên có 19 đặc trưng và 19 biến đánh dấu sự hiện diện của dữ liệu. Mạng dự báo trực tiếp lợi suất lôgarit tại T+1, T+5, T+10 và T+20 (Hình 5.1). Tập huấn luyện có 414.438 mẫu khả dụng từ 964 mã. Mỗi vòng trong bốn vòng huấn luyện lấy mẫu tối đa 60.000 vị trí. Số mã trong tập huấn luyện không cho biết số mã đủ điều kiện công bố ở một lần chạy cụ thể.
+P722: Hình 5.1. Mô hình LSTM dùng chung cho nhiều mã
+P723: Hai đợt kiểm định trên FPT, VCB, AAPL và MSFT cho 202 quan sát mỗi phương pháp tại T+5. Khi tính trung bình đồng trọng số theo mã và đợt, MAE lợi suất của Global LSTM là 2,590 điểm phần trăm, cao hơn mức 2,557 của phương án giữ nguyên giá và 2,449 của LSTM riêng. Trong sáu phương pháp, hồi quy tuyến tính có MAE 2,771 điểm phần trăm. LSTM riêng ở phép so sánh này dùng cửa sổ 20 phiên cho từng kỳ hạn, khác cấu hình 60 phiên ở Bảng 5.1.
+P724: 5.1.3. Kết quả đánh giá trên tập kiểm tra
+P725: Trên các tập kiểm tra tương ứng, ARIMA có MAE và RMSE thấp nhất. Chênh lệch MAE giữa ARIMA và hồi quy tuyến tính chỉ là 0,024 USD. Hồi quy tuyến tính có MAPE thấp nhất, còn LSTM có sai số lớn nhất ở cả ba chỉ số (Bảng 5.1 và Hình 5.2).
+P726: Bảng 5.1. Kết quả dự báo giá AAPL trên tập kiểm tra
+P738: Khi toàn bộ vị thế đã đóng, bộ kiểm thử tự động đối chiếu tổng lãi lỗ với chênh lệch giữa vốn cuối kỳ và đầu kỳ trong giới hạn sai số số học.
+P740: Bộ mô phỏng và bộ kiểm định walk-forward dùng chung mô-đun tính kết quả mua và giữ. Các phép kiểm thử đối chiếu các điều kiện giao dịch của phương án này với các điều kiện áp dụng cho chiến lược đang đánh giá.
+P745: 5.3. Phương pháp kiểm định walk-forward
+P747: Kết quả kiểm định phụ thuộc vào lịch sử dùng để tính tín hiệu, cách quy đổi lợi nhuận và số phiên thực tế trong mỗi cửa sổ.
+P757: 5.3.2. Điều kiện đánh giá theo độ dài cửa sổ
+P758: Bảng 5.2 trình bày số phiên tối thiểu mà bộ kiểm định yêu cầu đối với ba cấu hình khảo sát cho AAPL. Muốn so sánh hiệu quả chiến lược giữa các cấu hình, cần có kết quả trên cùng phiên bản dữ liệu, cùng khoảng đánh giá và cùng quy tắc tính chi phí.
+P765: Giá và các chỉ báo thay đổi sau mỗi phiên. Cơ chế gọi công cụ cho phép cập nhật kho giá độc lập với mô hình ngôn ngữ. Máy chủ chọn dịch vụ, thực hiện phép tính và liên kết kết quả với tham số đã dùng.
+P766: Ví dụ, với câu hỏi về độ chính xác của mô hình trên AAPL, có thể đối chiếu câu trả lời với kết quả đánh giá của đúng mã và chỉ số mà công cụ đã truy vấn.
+P771: 5.4.3. Đối chiếu kết quả qua nhật ký công cụ
+P772: Với câu hỏi về RSI của AAPL, người kiểm tra đối chiếu mã, chu kỳ và phiên dữ liệu trong nhật ký với kết quả của dịch vụ chỉ báo. Công cụ calculate_indicators thực hiện phép tính. Khi cần xác định phiên của chuỗi giá, trợ lý có thể truy vấn thêm bằng query_stock_data.
+P773: Khi so sánh hai lần chạy, cần kiểm tra cả mã, phiên giao dịch và bản dữ liệu. Nếu nhà cung cấp đã sửa chuỗi giá, chỉ dùng lại tên công cụ và mã cổ phiếu có thể cho kết quả khác.
+P774: CHƯƠNG 6: KIỂM THỬ VÀ ĐÁNH GIÁ KẾT QUẢ
+P775: 6.1. Kiểm thử tự động
+P776: 6.1.1. Phạm vi và kết quả
+P777: Theo kết quả kiểm tra bổ sung ngày 21/12/2026, pytest thu thập 2.465 trường hợp kiểm thử phía máy chủ. Trong phạm vi chạy lại, cả 1.473 trường hợp được chọn đều đạt và có một cảnh báo. Phía giao diện có 16 trên 16 trường hợp đạt. Kết quả phía máy chủ chỉ áp dụng cho tập đã chạy.
+P778: Hai nhóm kiểm thử được tham số hóa theo 966 mã chứng khoán và 465 tệp Python. Trong 1.034 trường hợp còn lại có 12 trường hợp kiểm tra hạch toán, 6 trường hợp kiểm tra phương án mua và giữ và 7 trường hợp kiểm tra walk-forward (Bảng 6.1).
+P779: Bảng 6.1. Số trường hợp kiểm thử theo nhóm
+P780: 6.1.2. Ba kiểm thử ảnh hưởng đến kết quả mô phỏng
+P782: Khi danh mục đã đóng toàn bộ vị thế, kiểm thử đối chiếu tổng lãi lỗ sau phí hai chiều với chênh lệch giữa vốn cuối kỳ và đầu kỳ trong giới hạn sai số số học.
+P783: b) Kiểm tra dữ liệu khởi tạo chỉ báo trong kiểm định walk-forward
+P786: Kiểm thử đối chiếu các phiên giao dịch, mức phí, mức trượt giá và quy ước khớp lệnh của chiến lược mua và giữ với chiến lược được đánh giá. Các điều kiện khớp nhau là cơ sở để so sánh kết quả ở Chương 6.
+P787: 6.2. Đánh giá bộ dự báo
+P788: 6.2.1. Kết quả trên tập kiểm tra
+P789: MAE trên AAPL nằm trong khoảng 2,994–3,277 USD, còn MAPE từ 1,088% đến 1,139% (Bảng 5.1). ARIMA có sai số tuyệt đối trung bình thấp nhất, nhưng hồi quy tuyến tính dự báo đúng hướng nhiều nhất tính theo tỷ lệ.
+P790: So với mốc 50%, hồi quy tuyến tính cao hơn 2,53 điểm phần trăm, ARIMA cao hơn 1,17 điểm và LSTM thấp hơn 5,31 điểm (Hình 6.1). Mốc này chỉ giúp đọc biểu đồ. Để kết luận mô hình dự báo tốt hơn một quy tắc đơn giản, cần đánh giá cả hai trên cùng tập phiên.
+P794: Lúc 00 giờ 40 ngày 16/12/2026, em kiểm tra lại 9.657 dự báo đã được đánh giá trong quá trình vận hành. Có 1.331 lượt chưa đủ thông tin để xác nhận thời điểm công bố so với giờ mở cửa. Ở 697 lượt thuộc 279 mã, giá dùng để tính sai số khác với giá đủ điều kiện trong Gold. Khi tính lại, kết luận đúng hay sai hướng thay đổi ở 118 lượt.
+P796: 6.3. Đánh giá chiến lược trên một mã
+P797: 6.3.1. Kết quả backtest trên AAPL
+P799: Bảng 6.2. Kết quả mô phỏng SMA 20/50 trên AAPL
+P800: Chiến lược đạt tổng lợi nhuận 292,07% trong giai đoạn khảo sát. Trên cùng chuỗi giá, mua và giữ đạt 1.078,37%, cao hơn 786,30 điểm phần trăm. Hệ số Sharpe của chiến lược là 0,760 và mức sụt giảm tối đa là −28,63%.
+P809: 6.4. Đánh giá chiến lược trên nhiều mã
+P814: 6.4.2. Kết quả đo được
+P816: Bảng 6.3. Kiểm định walk-forward trên 102 mã
+P817: 6.4.3. Phân tích kết quả
+P827: Ở nhóm Đài Loan (TWSE), giao cắt SMA đạt 0,92% và mua và giữ đạt 4,51%. Hai mức tương ứng ở Euronext là 0,61% và 2,24%. Hình 6.5 xếp các nhóm theo trung vị của phương án mua và giữ. Mỗi hàng biểu diễn kết quả của ba phương án trong cùng một nhóm.
+P831: Phép đo dùng mẫu 102 mã cổ phiếu, vốn đầu kỳ 10.000 đơn vị và tham số cố định cho hai chiến lược. Do đó, kết quả phản ánh các cấu hình đã thử. Khi mở rộng phép đo, cần đánh giá thêm mã, chọn tham số chỉ trên giai đoạn huấn luyện và tính đến các chi phí chưa mô phỏng, như thuế và chi phí vay (Bảng 6.4).
+P833: 6.5. Đánh giá chất lượng dữ liệu
+P834: Kết quả Airflow cho biết tác vụ có hoàn thành hay không. Một lần kiểm tra hoàn thành vẫn có thể kèm cảnh báo. Khi giá lệch, người vận hành đối chiếu cùng mã, phiên và nguồn trước khi kết luận. Việc giá trùng với một ngày khác chưa đủ chứng minh nguồn đã điều chỉnh dữ liệu (Bảng 6.5).
+P836: Hệ thống kiểm tra chất lượng theo hai phạm vi (Hình 6.6). Khi kiểm tra toàn bộ mã, hệ thống cập nhật latest.json trên MinIO và lưu lịch sử từng lần chạy. Nếu người vận hành chỉ chọn một nhóm mã, kết quả được trả về trực tiếp và báo cáo chung vẫn giữ nguyên. Trước khi công bố dự báo, hệ thống kiểm tra riêng từng mã. Các cảnh báo giám sát không tự động thu hồi dự báo đã công bố.
+P838: Hình 6.6. Phạm vi kiểm tra chất lượng dữ liệu
+P839: 6.6. Đánh giá trợ lý AI
+P840: Để đánh giá khả năng tra cứu RSI, có thể dùng câu hỏi “RSI gần nhất của AAPL là bao nhiêu?”. Cần đối chiếu mã do trợ lý nhận diện, chu kỳ tính, phiên cuối cùng và phiên bản dữ liệu trước khi so sánh giá trị trả về với kết quả gọi trực tiếp dịch vụ chỉ báo.
+P841: Hai đường gọi dùng chung dịch vụ tính RSI. Việc đối chiếu này kiểm tra cách chọn và sử dụng dữ liệu. Muốn đánh giá độc lập công thức RSI, cần thêm một phép tính tham chiếu trên cùng chuỗi giá.
+P842: Bộ đánh giá ngoại tuyến gồm tập câu hỏi kiểm thử hồi quy và tập giữ riêng. Kiểm thử với phản hồi giả lập giúp kiểm tra cách lọc tên, tham số và đề xuất trùng. Những kết quả này chưa cho biết tỷ lệ chọn đúng công cụ của Gemini khi trả lời câu hỏi tự do.
+P843: 6.7. Đánh giá hiệu năng và khả năng vận hành
+P844: Trên mẫu 102 mã, hai lần kiểm định cuốn chiếu đã lưu có thời gian thực hiện lần lượt là 133,7 giây với giao cắt SMA và 129,2 giây với RSI. Giao diện đọc lại báo cáo đã lưu. Các số đo ở Bảng 4.6 phản ánh thời gian tính toán của từng lần chạy.
+P846: 6.8. Đánh giá tổng hợp
+P847: Cả 102 mã đều hoàn thành kiểm định. Trung vị của mức sụt giảm lớn nhất là −4,71% với giao cắt SMA, −2,12% với RSI và −12,14% với mua và giữ (Bảng 6.3). Hai chiến lược chỉ vượt lợi nhuận của mua và giữ ở một số ít mã. Bảng 6.6 tổng hợp kết quả theo từng mục tiêu.
+P848: Bảng 6.6. Đối chiếu kết quả với mục tiêu đề tài
+P853: Bổ sung lợi suất 1 và 5 phiên của IWM và GLD, trễ một phiên, làm MAE tăng so với Ridge cơ sở và giữ nguyên giá ở cả năm mã trong hai năm 2024 và 2025.
+P855: Bảng 6.7. MAE dự báo giá đóng cửa năm 2026 (USD)
+P856: Khi thêm dữ liệu cùng ngành, MAE giảm ở bốn mã so với Ridge cơ sở. Chỉ AAPL và JNJ có MAE thấp hơn phương án giữ nguyên giá. Trung vị thay đổi MAE so với hai mốc lần lượt là −0,31% và +0,85%.
+P859: 1. Kết quả đạt được
+P864: Với phạm vi khóa luận cá nhân, em giới hạn mô phỏng ở một vị thế mua và không kết nối hệ thống đặt lệnh thực tế. Phạm vi này cho phép kiểm tra chi tiết quy trình đánh giá và giải thích các trường hợp chiến lược có lợi nhuận thấp hơn phương án mua và giữ.
+P866: Anchor lưu dữ liệu theo ba tầng, kiểm tra chất lượng theo bảy nhóm tiêu chí và cho phép đọc lại các phiên bản Gold. Trợ lý AI có 26 công cụ, kết hợp quy tắc cục bộ với khả năng lập kế hoạch qua Gemini và lưu nhật ký để người dùng đối chiếu. Các dịch vụ dự báo, mô phỏng giao dịch và kiểm định walk-forward cùng khai thác kho dữ liệu.
+P867: Thử nghiệm trên 102 mã thuộc 14 nhóm thị trường hoàn thành 3.722 cửa sổ so sánh. Xét theo trung vị, cả hai chiến lược đều hạn chế mức sụt giảm tối đa so với mua và giữ. Tuy nhiên, tỷ lệ mã có lợi nhuận vượt phương án mua và giữ chỉ đạt 9,8% với giao cắt SMA và 14,7% với RSI.
+P868: 2. Ưu điểm và hạn chế của đề tài
+P870: • Nguồn dữ liệu có thể truy vết. Mỗi mã có thông tin về nhà cung cấp và thời điểm thu thập, phục vụ việc đối chiếu kết quả.
+P871: • Các phép đánh giá tuân theo thứ tự thời gian. Lệnh được thực thi ở phiên kế tiếp và phương án mua và giữ sử dụng cùng kỳ giao dịch, cùng quy tắc tính chi phí.
+P872: • Các kiểm thử bao quát việc tính phí hai chiều, dung sai khi so sánh số dư và lịch sử khởi tạo chỉ báo. Các điều kiện này ảnh hưởng đến số giao dịch và lợi nhuận được báo cáo.
+P873: • Kết quả thực nghiệm được trình bày cùng phạm vi mẫu và các điều kiện áp dụng, kể cả khi chiến lược đạt lợi nhuận thấp hơn phương án mua và giữ.
+P875: • Trợ lý lưu tham số và kết quả công cụ để đối chiếu. Khi dịch vụ mô hình ngôn ngữ gián đoạn, một số câu hỏi vẫn có thể được xử lý theo quy tắc cục bộ.
+P876: 2.2. Hạn chế
+P877: • Tỷ lệ dự báo đúng hướng trên tập kiểm tra AAPL dao động quanh 50%. Kết quả này hạn chế khả năng sử dụng riêng dự báo giá hằng ngày để ra quyết định giao dịch.
+P878: • Hạn mức của các nguồn công khai làm giảm độ phủ của báo cáo tài chính. Đề tài chưa đánh giá ảnh hưởng của tin tức đến dự báo.
+P883: 3. Hướng phát triển
+P884: Ưu tiên tiếp theo là đo độ trễ từ khi nguồn công bố giá đến khi giao diện đọc được phiên bản mới và mở rộng đánh giá ngoại tuyến bằng thử nghiệm có đối chứng trên câu hỏi tiếng Việt tự nhiên. Với dự báo, cần kiểm tra dữ liệu cùng nhóm trên nhiều giai đoạn và so sánh với cách giữ nguyên giá đóng cửa trước khi cân nhắc triển khai (Bảng KL.1).
+P885: Bảng KL.1. Hướng phát triển của đề tài
+P886: Một hướng nghiên cứu tiếp theo là mở rộng kiểm định sang danh mục đa tài sản. Khi đó, có thể đánh giá đóng góp của từng chiến lược vào lợi nhuận và rủi ro chung của danh mục.
+P890: [3] Armbrust, M., Ghodsi, A., Xin, R., & Zaharia, M. (2021). Lakehouse: A New Generation of Open Platforms that Unify Data Warehousing and Advanced Analytics. Proceedings of the 11th Conference on Innovative Data Systems Research (CIDR), trực tuyến. https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf
+P904: [17] PyTorch. LSTM. PyTorch documentation. https://docs.pytorch.org/docs/stable/generated/torch.nn.LSTM.html
+P907: [20] Sharpe, W. F. (1994). The Sharpe ratio. The Journal of Portfolio Management, 21(1), 49–58. https://doi.org/10.3905/jpm.1994.409501
+P908: [21] Statsmodels. Autoregressive Integrated Moving Average (ARIMA) model. https://www.statsmodels.org/stable/generated/statsmodels.tsa.arima.model.ARIMA.html
+P916: Để kiểm tra nguồn gốc một mức giá, có thể đối chiếu bản ghi nguồn với báo cáo chất lượng của cùng mã. Để kiểm tra kết quả giao dịch, khóa luận dùng các phép thử hạch toán, phương án mua và giữ và kết quả ngoài mẫu. Với trợ lý AI, nhật ký cho biết công cụ nào đã cung cấp số liệu cho từng câu trả lời (Bảng B.1).
+P917: Bảng B.1. Mục tiêu và căn cứ đánh giá

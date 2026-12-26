@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 /**
  * Tiny safe-by-construction Markdown renderer for the AI agent chat bubble.
@@ -11,7 +11,7 @@ import { Fragment, type ReactNode } from "react";
  * - parses into an AST once (decodes pre-escaped HTML entities in raw text)
  * - handles the markdown the LLM actually emits in this app
  *   (headings, paragraphs, bold, italic, inline + fenced code, bullet lists,
- *   numbered lists, nested lists, blockquotes and horizontal rules)
+ *   numbered lists, nested lists, tables, links, blockquotes and horizontal rules)
  * - leaves the original text visible for any construct it does not know,
  *   so a malformed reply never produces a blank bubble
  */
@@ -56,13 +56,16 @@ type ListItem = {
   children: Block[];
 };
 
+type TableAlignment = "left" | "center" | "right" | undefined;
+
 type Block =
   | { kind: "heading"; level: 1 | 2 | 3; text: string }
   | { kind: "paragraph"; text: string }
   | { kind: "code"; lang: string | null; content: string }
   | { kind: "quote"; text: string }
   | { kind: "hr" }
-  | { kind: "list"; ordered: boolean; start: number; items: ListItem[] };
+  | { kind: "list"; ordered: boolean; start: number; items: ListItem[] }
+  | { kind: "table"; headers: string[]; alignments: TableAlignment[]; rows: string[][] };
 
 // -- List markers ----------------------------------------------------------
 // A bullet needs whitespace after the marker so that emphasis such as
@@ -174,6 +177,41 @@ function parseList(
   };
 }
 
+// Only unescaped pipes divide cells; escaped pipes remain visible in the value.
+function splitTableRow(line: string): string[] {
+  const text = line.trim();
+  const cells: string[] = [];
+  let cell = "";
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === "\\" && (text[i + 1] === "|" || text[i + 1] === "\\")) {
+      cell += text[i + 1] === "|" ? "|" : "\\\\";
+      i += 1;
+    } else if (text[i] === "|") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += text[i];
+    }
+  }
+  cells.push(cell.trim());
+  if (text.startsWith("|")) cells.shift();
+  if (cells.length > 1 && cells[cells.length - 1] === "" && text.endsWith("|")) cells.pop();
+  return cells;
+}
+
+function tableHeader(lines: string[], index: number): Extract<Block, { kind: "table" }> | null {
+  if (!lines[index]?.includes("|") || !lines[index + 1]?.includes("|")) return null;
+  const headers = splitTableRow(lines[index]);
+  const delimiters = splitTableRow(lines[index + 1]);
+  if (!headers.length || headers.length !== delimiters.length || !delimiters.every(cell => /^:?-{3,}:?$/.test(cell))) {
+    return null;
+  }
+  const alignments = delimiters.map((cell): TableAlignment =>
+    cell.startsWith(":") && cell.endsWith(":") ? "center" : cell.endsWith(":") ? "right" : cell.startsWith(":") ? "left" : undefined,
+  );
+  return { kind: "table", headers, alignments, rows: [] };
+}
+
 // Tách văn bản Markdown thành các khối để hiển thị.
 // Chia nội dung thành các khối văn bản, tiêu đề và danh sách để kết xuất bằng React.
 function parseMarkdown(source: string): Block[] {
@@ -241,6 +279,21 @@ function parseMarkdown(source: string): Block[] {
       continue;
     }
 
+    const table = tableHeader(lines, i);
+    if (table) {
+      i += 2;
+      while (i < lines.length && lines[i].trim() !== "" && lines[i].includes("|")) {
+        if (/^(?:#{1,3}\s|>|```)/.test(lines[i]) || matchMarker(lines[i])) break;
+        const cells = splitTableRow(lines[i]);
+        // Keep malformed extra cells visible as a paragraph rather than discarding data.
+        if (cells.length > table.headers.length) break;
+        table.rows.push(table.headers.map((_, column) => cells[column] ?? ""));
+        i += 1;
+      }
+      blocks.push(table);
+      continue;
+    }
+
     // Paragraph: collect until blank line / block boundary.
     const buf: string[] = [line];
     i += 1;
@@ -251,6 +304,7 @@ function parseMarkdown(source: string): Block[] {
       !/^#{1,3}\s+/.test(lines[i]) &&
       !lines[i].startsWith(">") &&
       !HR_RE.test(lines[i]) &&
+      !tableHeader(lines, i) &&
       !(matchMarker(lines[i]) && (matchMarker(lines[i]) as Marker).indent <= 3)
     ) {
       buf.push(lines[i]);
@@ -262,109 +316,167 @@ function parseMarkdown(source: string): Block[] {
   return blocks;
 }
 
-/**
- * Render inline markdown.
- *
- * The scan is character-by-character on purpose. An earlier version jumped
- * straight to the next `*` or `` ` `` and emitted it as a literal when no
- * bold/italic pattern matched *there*. That broke `**bold**` in two ways:
- * the first `*` of the pair was consumed as a literal, so the remaining
- * `*text*` was re-interpreted as italic and then swallowed everything up to
- * the next `*` in the paragraph - which produced the giant accidental
- * italics and the "giảm nhẹ khoảng 0.52%" run-ons.
- */
-// Chuyển các định dạng nằm trong cùng dòng thành phần tử React.
-function renderInline(text: string): ReactNode[] {
+function safeLinkHref(destination: string): string | null {
+  if (!/^https?:\/\//i.test(destination) || /[\u0000-\u0020\u007f]/.test(destination)) return null;
+  try {
+    const url = new URL(destination);
+    return url.hostname && (url.protocol === "http:" || url.protocol === "https:") ? destination : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Scan markers individually, but emit ordinary text as contiguous runs. */
+function renderInline(text: string, allowLinks = true, messageKey?: string): ReactNode[] {
   const nodes: ReactNode[] = [];
   let cursor = 0;
+  let textStart = 0;
   let key = 0;
-
-  // Đưa đoạn chữ vào danh sách phần tử React, bỏ qua đoạn rỗng và gắn key để React nhận diện từng phần
-  // tử.
-  const pushText = (raw: string) => {
-    if (!raw) return;
-    nodes.push(<Fragment key={`t-${key++}`}>{raw}</Fragment>);
+  const flushText = () => {
+    if (cursor > textStart) nodes.push(text.slice(textStart, cursor));
   };
 
   while (cursor < text.length) {
+    if (text[cursor] !== "`" && text[cursor] !== "*" && !(allowLinks && text[cursor] === "[")) {
+      cursor += 1;
+      continue;
+    }
     const rest = text.slice(cursor);
+
+    // Evidence citations keep the backend's original E-number and link to the
+    // matching source group for this message only.
+    const citation = allowLinks && messageKey ? /^\[E(\d+)\]/.exec(rest) : null;
+    if (citation) {
+      flushText();
+      nodes.push(
+        <a key={`e-${key++}`} className="agent-citation" href={`#agent-source-${messageKey}-${citation[1]}`}>
+          {citation[0]}
+        </a>,
+      );
+      cursor += citation[0].length;
+      textStart = cursor;
+      continue;
+    }
 
     // Inline code: `...` (no nested backticks).
     const codeMatch = /^`([^`\n]+)`/.exec(rest);
     if (codeMatch) {
+      flushText();
       nodes.push(
-        <code
-          key={`c-${key++}`}
-          className="rounded bg-surface-2 px-1 py-1 font-mono text-small text-ink"
-        >
+        <code key={`c-${key++}`} className="agent-markdown-code">
           {codeMatch[1]}
         </code>,
       );
       cursor += codeMatch[0].length;
+      textStart = cursor;
       continue;
     }
 
-    // Bold: **...** - checked BEFORE italic so `**x**` never degrades to `*x*`.
+    // Balance parentheses so URLs such as Wikipedia article links remain intact.
+    const linkStart = allowLinks ? /^\[([^\[\]\n]+)\]\(/.exec(rest) : null;
+    if (linkStart) {
+      let end = linkStart[0].length;
+      let depth = 1;
+      for (; end < rest.length && rest[end] !== "\n"; end += 1) {
+        if (rest[end] === "(") depth += 1;
+        if (rest[end] === ")" && --depth === 0) break;
+      }
+      const destination = depth === 0
+        ? /^(?:<([^<>\s]+)>|(\S+?))(?:\s+["']([^"'\n]*)["'])?$/.exec(rest.slice(linkStart[0].length, end))
+        : null;
+      const href = destination ? safeLinkHref(destination[1] ?? destination[2]) : null;
+      if (href) {
+        flushText();
+        nodes.push(
+          <a
+            key={`a-${key++}`}
+            className="agent-markdown-link"
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={destination?.[3]}
+          >
+            {renderInline(linkStart[1], false)}
+          </a>,
+        );
+        cursor += end + 1;
+        textStart = cursor;
+        continue;
+      }
+    }
+
+    // Bold is checked BEFORE italic so **x** never degrades to *x*.
     const boldMatch = /^\*\*([^*\n]+)\*\*/.exec(rest);
     if (boldMatch) {
-      nodes.push(
-        <strong key={`b-${key++}`} className="font-semibold">
-          {boldMatch[1]}
-        </strong>,
-      );
+      flushText();
+      nodes.push(<strong key={`b-${key++}`} className="font-semibold">{boldMatch[1]}</strong>);
       cursor += boldMatch[0].length;
+      textStart = cursor;
       continue;
     }
 
-    // Italic: *...* - the content must not start or end with whitespace, so a
-    // stray "*" (a multiplication sign, an unpaired asterisk) is not mistaken
-    // for emphasis and is shown literally instead.
+    // Unpaired markers and multiplication signs stay literal.
     const italicMatch = /^\*([^*\s](?:[^*\n]*[^*\s])?)\*/.exec(rest);
     if (italicMatch) {
-      nodes.push(
-        <em key={`i-${key++}`} className="italic">
-          {italicMatch[1]}
-        </em>,
-      );
+      flushText();
+      nodes.push(<em key={`i-${key++}`}>{italicMatch[1]}</em>);
       cursor += italicMatch[0].length;
+      textStart = cursor;
       continue;
     }
-
-    // No emphasis marker at this position: copy one character verbatim.
-    pushText(rest[0]);
     cursor += 1;
   }
 
+  flushText();
   return nodes;
 }
 
 // Dựa vào block.kind để chọn phần tử React tương ứng với loại khối Markdown.
-function renderBlock(block: Block, idx: number): ReactNode {
+function renderBlock(block: Block, idx: number, messageKey?: string): ReactNode {
   switch (block.kind) {
     case "heading": {
-      const safe = escapeHtml(block.text);
-      // WHY THE THREE HEADING SIZES ARE ALL "body": the design system has
-      // exactly five type sizes, and a markdown H1 inside a chat bubble is
-      // a section title, not a page title. Mapping it to `text-heading`
-      // (24px) would make one line of the agent's answer the largest
-      // thing on screen and break the bubble's rhythm.
-      const className =
-        block.level === 1
-          ? "text-body font-semibold text-ink"
-          : block.level === 2
-            ? "text-body font-semibold text-ink"
-            : "text-small font-semibold text-ink";
+      // Answer sections sit below the workspace page heading.
+      const Heading = block.level === 1 ? "h2" : block.level === 2 ? "h3" : "h4";
       return (
-        <div key={idx} className={className}>
-          {renderInline(safe)}
-        </div>
+        <Heading key={idx} className={`agent-markdown-heading agent-markdown-heading-${block.level}`}>
+          {renderInline(escapeHtml(block.text), true, messageKey)}
+        </Heading>
       );
     }
+    case "table":
+      return (
+        <div
+          key={idx}
+          className="agent-markdown-table-wrap max-w-full overflow-x-auto"
+          role="region"
+          aria-label="Bảng dữ liệu, cuộn ngang để xem đầy đủ"
+          tabIndex={0}
+        >
+          <table className="agent-markdown-table">
+            <thead>
+              <tr>
+                {block.headers.map((header, column) => (
+                  <th key={column} scope="col" style={{ textAlign: block.alignments[column] }}>{renderInline(escapeHtml(header), true, messageKey)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map((row, rowIndex) => (
+                <tr key={rowIndex}>
+                  {row.map((cell, column) => (
+                    <td key={column} style={{ textAlign: block.alignments[column] }}>{renderInline(escapeHtml(cell), true, messageKey)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
     case "code":
       return (
         <pre
           key={idx}
-          className="overflow-x-auto rounded bg-surface-2 px-3 py-2 font-mono text-small leading-relaxed text-ink"
+          className="agent-markdown-pre overflow-x-auto"
         >
           <code>{escapeHtml(block.content)}</code>
         </pre>
@@ -373,18 +485,18 @@ function renderBlock(block: Block, idx: number): ReactNode {
       return (
         <blockquote
           key={idx}
-          className="border-l-2 border-hairline pl-3 text-muted"
+          className="agent-markdown-quote"
         >
-          {renderInline(escapeHtml(block.text))}
+          {renderInline(escapeHtml(block.text), true, messageKey)}
         </blockquote>
       );
     case "hr":
-      return <hr key={idx} className="my-2 border-hairline" />;
+      return <hr key={idx} className="agent-markdown-rule" />;
     case "list": {
       const Tag = block.ordered ? "ol" : "ul";
       const cls = block.ordered
-        ? "list-decimal space-y-2 pl-6"
-        : "list-disc space-y-2 pl-6";
+        ? "agent-markdown-list list-decimal pl-6"
+        : "agent-markdown-list list-disc pl-6";
       return (
         <Tag
           key={idx}
@@ -393,11 +505,9 @@ function renderBlock(block: Block, idx: number): ReactNode {
         >
           {block.items.map((item, j) => (
             <li key={j}>
-              <div>{renderInline(escapeHtml(item.text))}</div>
+              <div>{renderInline(escapeHtml(item.text), true, messageKey)}</div>
               {item.children.map((child, k) => (
-                <div key={k} className="mt-1">
-                  {renderBlock(child, k)}
-                </div>
+                <div key={k} className="mt-1">{renderBlock(child, k, messageKey)}</div>
               ))}
             </li>
           ))}
@@ -407,22 +517,22 @@ function renderBlock(block: Block, idx: number): ReactNode {
     case "paragraph":
     default:
       return (
-        <p key={idx} className="leading-relaxed">
-          {renderInline(escapeHtml(block.text))}
+        <p key={idx} className="agent-markdown-paragraph">
+          {renderInline(escapeHtml(block.text), true, messageKey)}
         </p>
       );
   }
 }
 
 // React dùng phần JSX trả về để dựng giao diện của Markdown. Phần tử ngoài cùng ở nhánh này là <div>.
-export function Markdown({ source }: { source: string }) {
+export function Markdown({ source, messageKey }: { source: string; messageKey?: string }) {
   // Hard-cap rendering input. The chat pipeline already limits this, but a
   // pathological LLM reply should not be able to block the main thread.
   const safeSource = source.length > 20_000 ? source.slice(0, 20_000) + "\n\u2026" : source;
   const blocks = parseMarkdown(safeSource);
   return (
-    <div className="space-y-2 [&_p]:m-0 [&_ul]:m-0 [&_ol]:m-0">
-      {blocks.map((block, idx) => renderBlock(block, idx))}
+    <div className="agent-markdown min-w-0">
+      {blocks.map((block, idx) => renderBlock(block, idx, messageKey))}
     </div>
   );
 }

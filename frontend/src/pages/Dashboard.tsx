@@ -6,7 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { fetchDashboard } from "@/api/agent";
 import { fetchIndicators } from "@/api/indicators";
-import { fetchPublishedForecasts } from "@/api/forecasting";
+import { usePublishedForecasts } from "@/hooks/useForecast";
 import { fetchStats } from "@/api/stocks";
 import { errorMessage, outsideSnapshot } from "@/api/client";
 import { EmptyState } from "@/components/common/EmptyState";
@@ -21,8 +21,8 @@ import type { TimeRange } from "@/components/common/TimeRangeSelector";
 import { LakehouseWatchlist } from "@/components/dashboard/LakehouseWatchlist";
 import { MetricCard } from "@/components/dashboard/MetricCard";
 import { PriceBasisNotice } from "@/components/common/PriceBasisNotice";
-import type { ForecastBasis, PriceBasis } from "@/lib/priceBasis";
-import { NextSessionCard, type NextSessionForecast } from "@/components/dashboard/NextSessionCard";
+import { forecastStatus, type PriceBasis } from "@/lib/priceBasis";
+import { NextSessionCard } from "@/components/dashboard/NextSessionCard";
 import { ForecastVerification } from "@/components/forecasting/ForecastVerification";
 import { RecentActivity } from "@/components/dashboard/RecentActivity";
 import { useMarket } from "@/hooks/useMarket";
@@ -97,6 +97,7 @@ type ViewId = "overview" | "analysis" | "forecast" | "activity";
 export function DashboardPage() {
   // Lấy mã chứng khoán và ngôn ngữ đang chọn.
   const { symbol } = useMarket();
+  const published = usePublishedForecasts(symbol);
   const cache = useQueryClient();
   const { locale } = useI18n();
   // Lưu khoảng thời gian, độ phân giải và dạng biểu đồ.
@@ -311,11 +312,11 @@ export function DashboardPage() {
     },
   ];
 
-  // The sub-tabs. The counts come from the data, so a reader knows which
-  // reading has something in it before clicking.
-  const publishedCount = Array.isArray(data.published_forecasts)
-    ? data.published_forecasts.length
-    : 0;
+  const status = forecastStatus(quote, published.data);
+  const archived = status === "archived";
+  const forecasts = published.data?.forecasts ?? [];
+  const latestForecast = forecasts.reduce((latest, row) =>
+    (row.created_at ?? "") > (latest.created_at ?? "") ? row : latest, forecasts[0]);
   const tabs = [
     {
       id: "overview" as ViewId,
@@ -345,7 +346,7 @@ export function DashboardPage() {
         looking at a single chart: what it is, what it costs, how much it
         moved, and where it sits inside the session's range.
       */}
-      <PriceBasisNotice symbol={symbol} quote={quote} forecasts={data.published_forecasts as ForecastBasis[] | undefined} />
+      <PriceBasisNotice symbol={symbol} quote={quote} forecasts={archived ? undefined : forecasts} />
       <QuoteHeader
         symbol={symbol}
         currency={currency}
@@ -440,7 +441,7 @@ export function DashboardPage() {
           */}
           {tab === "forecast" ? (
             <Suspense fallback={<Loading variant="skeleton" className="h-32" />}>
-              <ForecastPanel symbol={symbol} currency={currency} />
+              <ForecastPanel symbol={symbol} currency={currency} query={published} archived={archived} />
             </Suspense>
           ) : null}
 
@@ -478,11 +479,16 @@ export function DashboardPage() {
         <aside className="min-w-0 space-y-5">
           <KeyStatistics className="panel px-4 pb-2 pt-4 sm:px-5"
             title={locale === "vi" ? "Chỉ số chính" : "Key statistics"} stats={keyStats} />
-          <NextSessionCard
-            forecast={(data.next_session_forecast as NextSessionForecast | null) ?? null}
+          {published.isLoading ? <Loading variant="skeleton" className="h-32" /> :
+          published.isError && !published.data ? <ErrorState
+            message={errorMessage(published.error, t("forecast.published_empty", locale))}
+            onRetry={() => void published.refetch()}
+          /> : <NextSessionCard
+            forecast={latestForecast ?? null}
+            status={status}
             currency={currency}
-            modelCount={publishedCount}
-          />
+            modelCount={forecasts.length}
+          />}
           {tab === "forecast" && <ForecastVerification symbol={symbol} currency={currency} compact />}
           <div className="panel px-4">
             <Details title={locale === "vi" ? "Danh sách theo dõi" : "Watchlist"}>
@@ -631,14 +637,10 @@ function AnalysisPanel({
  */
 // React dùng phần JSX trả về để dựng giao diện của ForecastPanel. Phần tử ngoài cùng ở nhánh này là
 // <PublishedForecastComparison>.
-function ForecastPanel({ symbol, currency }: { symbol: string; currency?: string | null }) {
+function ForecastPanel({ symbol, currency, query, archived }: {
+  symbol: string; currency?: string | null; query: ReturnType<typeof usePublishedForecasts>; archived: boolean;
+}) {
   const { locale } = useI18n();
-  const query = useQuery({
-    queryKey: ["published-forecasts", symbol],
-    queryFn: () => fetchPublishedForecasts(symbol),
-    staleTime: 60_000,
-    retry: 1,
-  });
 
   if (query.isLoading) return <Loading variant="skeleton" className="h-32" />;
   if (query.isError)
@@ -669,7 +671,7 @@ function ForecastPanel({ symbol, currency }: { symbol: string; currency?: string
     <PublishedForecastComparison
       symbol={symbol}
       targetSession={query.data?.target_session ?? null}
-      targetClosed={query.data?.target_closed}
+      targetClosed={archived}
       forecasts={forecasts}
       trainedModels={query.data?.trained_models ?? []}
       currency={currency}

@@ -1,8 +1,11 @@
-import { createContext, ReactNode, useContext, useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { fetchSymbols } from "@/api/stocks";
 import { batchQuery } from "@/api/snapshots";
 import { publishedSymbols } from "@/lib/publication";
+
+const priceQueries = new Set(["stocks", "stock-stats", "stock-compare", "dashboard", "latest", "indicators", "tape", "symbols",
+  "published-forecasts", "verified-publications"]);
 
 function useMarketSelection() {
   const [symbol, select] = useState("AAPL");
@@ -14,6 +17,16 @@ function useMarketSelection() {
     ...batchQuery(), refetchInterval: 60_000, refetchOnWindowFocus: true,
   });
   const head = latest.data?.head;
+  const cache = useQueryClient();
+  const previousHead = useRef(head);
+  useEffect(() => {
+    // A new batch can spend a long time in processing. Only refresh prices on publication.
+    if (head === undefined) return;
+    if (previousHead.current !== undefined && previousHead.current !== head) {
+      void cache.invalidateQueries({ predicate: q => priceQueries.has(String(q.queryKey[0])) });
+    }
+    previousHead.current = head;
+  }, [cache, head]);
   const needHead = !!head && latest.data?.batch?.id !== head;
   const pinned = useQuery({
     ...batchQuery(head || ""), enabled: needHead, refetchOnWindowFocus: true,

@@ -1,0 +1,113 @@
+[00:00.46 - 00:03.14] D config
+[00:06.98 - 00:22.00] con различ
+[00:22.00 - 00:27.00] Mà em sử dụng là LLK, đúng không?
+[00:27.00 - 00:30.00] Để phân tích và dự quáo.
+[00:30.00 - 00:37.00] Và dự quáo thì em có sử dụng hồi quy tính tính, sử dụng Arima, sử dụng LHM, đúng không?
+[00:37.00 - 00:38.00] Dạ.
+[00:38.00 - 00:40.00] Dạ, dạ, dạ, cả thứ nhất.
+[00:40.00 - 00:46.00] Và khi em sử dụng LLK mà em sử dụng MySQL đúng không?
+[00:46.00 - 00:48.00] Dạ, đúng rồi.
+[00:48.00 - 00:58.00] LLK thì em sài lưu trữ khác còn MySQL là chỉ để lưu trữ những cái từ trên web.
+[00:58.00 - 01:01.00] Nó đưa xuống, ví dụ như lịch sử đàn chắc như thế này.
+[01:01.00 - 01:06.00] Còn nếu mà lưu dự liệu của những mà chiến khoán thì sẽ xài miền anh.
+[01:06.00 - 01:10.00] Nhưng mà trong đây, tôi không thấy dự thiết kế có sợ dự liệu gì hết.
+[01:10.00 - 01:13.00] Sợ dự liệu đâu? Tôi lâu thiết kế để tìm biết em đúng hay xa.
+[01:13.00 - 01:15.00] Em thiết kế có đủ hay không?
+[01:15.00 - 01:18.00] Đúng không? Không thấy thiết kế có sợ dự liệu hết.
+[01:18.00 - 01:23.00] Thế thứ hai là em nói học mấy và dự bảo vụi thời gian.
+[01:23.00 - 01:27.00] Em có một hồi quy tỉnh tính Arima, LHM.
+[01:27.00 - 01:32.00] Thì tôi không thấy em có đánh giá các mùa hình này để em biết sẽ không sử dụng mùa hình nào.
+[01:32.00 - 01:33.00] Đúng không?
+[01:33.00 - 01:35.00] Vậy trong lệ tài em sử dụng mùa hình nào?
+[01:35.00 - 01:37.00] Giờ dự bảo.
+[01:37.00 - 01:39.00] Em sài CK3 luôn.
+[01:39.00 - 01:42.00] Không, sài CK3, sài CK3 thì thật ra có bao nhiêu thế nào?
+[01:42.00 - 01:44.00] Em sài Kiên tình CK, sài CK3.
+[01:44.00 - 01:47.00] Em dự bảo dự 3 cái hoặc là em tổng hợp 3 cái gì thế nào.
+[01:47.00 - 01:48.00] Phải nói lõ chứ.
+[01:48.00 - 01:52.00] Tôi không thấy em sử dụng, rất là chứng độ em không biết sử dụng cái nào luôn.
+[01:52.00 - 01:54.00] À.
+[01:54.00 - 01:57.00] Và bây giờ em biết cái hồi quy tỉnh tính,
+[01:57.00 - 02:01.00] thì cái tham số quan trọng nhất của hồi quy tỉnh tính là tham số gì vậy?
+[02:01.00 - 02:06.00] Tham số quan trọng nhất thôi. Tôi nói tham số quan trọng nhất.
+[02:06.00 - 02:08.00] Mọi người ạ.
+[02:08.00 - 02:10.00] Thầy muốn ký hiệu, hả?
+[02:10.00 - 02:13.00] Tôi muốn tham số quan trọng nhất.
+[02:13.00 - 02:16.00] Thầy muốn tham số là gì, ký hiệu là gì?
+[02:16.00 - 02:18.00] Không biết luôn.
+[02:18.00 - 02:21.00] Arima, tham số quan trọng nhất là gì?
+[02:21.00 - 02:23.00] Không biết luôn.
+[02:23.00 - 02:27.00] LSTM, em cần gì khi em làm chạy LSTM thì em dừng cái gì?
+[02:27.00 - 02:30.00] LSTM thì em...
+[02:30.00 - 02:32.00] Biết luôn, không?
+[02:32.00 - 02:34.00] Có rất là nguy hiểm đấy đó.
+[02:34.00 - 02:38.00] Em biết cho nhiều, mà cuối cùng hỏi đó em không biết cái gì.
+[02:38.00 - 02:41.00] Có của em thiếu rất nhiều nha.
+[02:41.00 - 02:45.00] Nên toàn là em ghi lý thuyết, thì nhiều...
+[02:45.00 - 02:48.00] Thôi, em cài đặt tụ giữ báo nè.
+[02:48.00 - 02:53.00] Giữ báo nhiều quốc theo từng mô hình, cài đặt mô phỏng.
+[02:53.00 - 02:56.00] Ví dụ khi em làm các mô hình đó,
+[02:56.00 - 03:03.00] thì em có biết dữ liệu em có, tập dữ liệu đầu em có
+[03:03.00 - 03:06.00] phần trending, phần validation và phần testing không?
+[03:06.00 - 03:11.00] Em chia là 70 năm.
+[03:11.00 - 03:19.00] 2 em chia 70 là cho trên, còn 2 cái 15 kia là cho validation với lại testing.
+[03:19.00 - 03:22.00] Em biết cái ba đấy, validation là làm gì hả?
+[03:22.00 - 03:29.00] Yes, validation là dùng vẻ kiểm tra...
+[03:29.00 - 03:33.00] cái tập đó là dùng vẻ kiểm tra lại cái mô hình đã chết.
+[03:33.00 - 03:38.00] Còn test là mình sẽ xài cái ngồi nó để mình chạy cho mất ạ.
+[03:38.00 - 03:44.00] Tập trend và tập validation là dùng trong những loại hình luyện.
+[03:44.00 - 03:48.00] Để em có thể tìm ra tập, siêu tham sồ tốt nhất của nó.
+[03:48.00 - 03:52.00] Tập testing là đánh giá mô hình cho phải là sự mô hình.
+[03:52.00 - 03:54.00] Em không hiểu gì hết.
+[03:54.00 - 03:58.00] Cái vĩnh thích này là em dùng AAM, vĩnh thích thơm đúng không?
+[03:58.00 - 04:01.00] Mới lại giải thích số 5 1, 1, 0 này lại gì không?
+[04:02.00 - 04:07.00] Dạ, số 5 1 không nó và nè.
+[04:07.00 - 04:14.00] Vì nằm 5 thì nó sẽ lấy 5 phiền còn số 1.
+[04:14.00 - 04:17.00] Và nó sẽ...
+[04:17.00 - 04:21.00] Em sự dục em không biết thì thì dựa tại sao em lại chọn 5 1 không?
+[04:21.00 - 04:24.00] Không làm vấn góng số khác.
+[04:24.00 - 04:26.00] Không hiểu gì hết.
+[04:26.00 - 04:30.00] Còn em làm, lúc em không hiểu là mình làm cái gì luôn á.
+[04:30.00 - 04:35.00] Dạ, sao chú ý đầu hả? Em chọn là 20 x3 x8 này.
+[04:35.00 - 04:38.00] Sao em chọn nữa?
+[04:38.00 - 04:43.00] Em hiểu nghĩa T cộng 1, T cộng 5, T cộng 10, T cộng 20 là gì không?
+[04:43.00 - 04:48.00] Dạ, nó là dự báo T, T này là phiền này.
+[04:48.00 - 04:56.00] Trong bài quen thì dữ liệu mà em đưa vào nó sẽ chỉ lấy phiền theo 1 ngày mà.
+[04:56.00 - 05:02.00] Thì nó chỉ cắt nhau theo ngày thôi, chứ nó không cắt nhau theo 15 phút, 3 phút gì hết.
+[05:02.00 - 05:08.00] Thì T này là thời gian thì nó sẽ là ngày cộng 1, cộng 1.
+[05:08.00 - 05:10.00] Ngày cộng 1, cái nghĩa là sao?
+[05:10.00 - 05:12.00] Dự báo cho ngày không sao.
+[05:12.00 - 05:17.00] Còn ngày cộng 5, tương tài chỉ báo cho 5 ngày sau còn T cộng 11.
+[05:17.00 - 05:25.00] Tại sao từ chối đầu vào 20, 20 x3, 20 x38 rồi LSTM 32 đơn vị nghĩa là sao?
+[05:25.00 - 05:29.00] Lai Nia 32 x40 nghĩa là sao?
+[05:29.00 - 05:31.00] Dạ lâu.
+[05:31.00 - 05:37.00] Trời ơi, đây tôi thấy khó vãi LSTM và Lai Nia và Na Lima làm đâu.
+[05:37.00 - 05:40.00] Dạ, không biết gì hết.
+[05:40.00 - 05:44.00] Thôi tôi kêu hỏi bộ cốt, mới hỏi bộ nồ hình không?
+[05:44.00 - 05:46.00] Đúng không?
+[05:46.00 - 05:48.00] Hiểu gì hết.
+[05:48.00 - 05:50.00] Thôi khoảng gì lâu hỏi?
+[05:50.00 - 05:54.00] Em làm mà, có cóp bí này của ta, có lấy qua ai không?
+[05:54.00 - 05:56.00] Mà sao trả hiểu gì vậy?
+[05:56.00 - 06:02.00] Không lấy qua ai mà sao hơi biết cái gà nhằm giặc, biết quá trình trời mà không có hiểu gì hết.
+[06:02.00 - 06:08.00] Thôi tôi chưa hỏi bộ cốt nha, đợi bữa báo cáo là tôi hỏi bộ cốt, hỏi bộ mấy cái này hả?
+[06:08.00 - 06:10.00] Làm mà không hiểu gì hết.
+[06:10.00 - 06:12.00] Mục tiêu này đài của em,
+[06:12.00 - 06:17.00] gồm có thứ nhất là em xây dựng lát lát lát cao để phân tích dữ liệu trưng khoán.
+[06:17.00 - 06:20.00] Sau đó em dùng các mùa hình để em dự báo.
+[06:20.00 - 06:25.00] Dự báo của em là dự báo một bước, dự báo năm bước, mười bước, hai bước thì báo nhiều bước cũng được rồi em.
+[06:25.00 - 06:30.00] Nhưng mà em chưa có xác định được cái tối quần hóa siêu tham số của nó.
+[06:30.00 - 06:37.00] Thôi ông trong cái mùa hình chuyến tính, hồi quy tiến tính thì cái siêu tham số quan trọng nhất là tham số P,
+[06:37.00 - 06:39.00] đó được lát. Em biết cái lát không?
+[06:39.00 - 06:41.00] Lát là ai vợ?
+[06:41.00 - 06:43.00] Lát còn là ai vợ?
+[06:43.00 - 06:51.00] Đúng rồi. Mấy ý nghĩa của nó đó, chứ tôi không có nói là tôi tưởng ăn. Em biết cái ý nghĩa của nó là gì không?
+[06:51.00 - 06:52.00] Đồ trẻ.
+[06:52.00 - 06:54.00] Đúng rồi, đó là đồ trẻ.
+[06:54.00 - 06:59.00] Còn cái P, đê quy, đúng đấy, tôi hỏi năm 110 như thế đó, đó là P, đê quy.
+[07:00.00 - 07:07.00] Một cái P là lát, cái quy là sai phân, cái đê là sai phân, và cái quy là cái lát của cái lỗi.
+[07:07.00 - 07:11.00] Cái quy đó em không hiểu gì hết.
+[07:11.00 - 07:14.00] Thôi vậy, còn gì đâu hỏi.
+[07:14.00 - 07:20.00] Nha, còn hai tuần coi lại cho tôi, tở bữa đó tìm hỏi mấy này không hiểu nữa là không được nha.
+[07:20.00 - 07:23.00] 2 chính là tụi em ra hồi đâu.
+[07:23.00 - 07:25.00] Tụi không biết nữa là 2 chính ra hồi đâu.

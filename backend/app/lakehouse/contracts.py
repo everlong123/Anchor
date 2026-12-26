@@ -104,7 +104,18 @@ def validate_features(frame, symbol):
         if not np.allclose(expected[col], frame[col], equal_nan=True, rtol=1e-9, atol=1e-12):
             raise DataValidationError(f"Invalid shifted label {col}")
     for name, period in (("sma_20", 20), ("sma_50", 50), ("rsi_14", 14)):
-        if name in frame and frame[name].iloc[period:].isna().any():
+        if name not in frame:
+            continue
+        missing = frame[name].isna()
+        if name == "rsi_14" and "close" in frame:
+            # RSI is mathematically undefined when the entire lookback is
+            # flat.  Historical instruments can contain such a legitimate
+            # plateau, so only reject missing RSI where the close actually
+            # moved and the indicator should have a value.
+            close = pd.to_numeric(frame["close"], errors="coerce")
+            flat_window = close.diff().abs().rolling(period, min_periods=period).sum().eq(0)
+            missing = missing & ~flat_window.fillna(False)
+        if missing.iloc[period:].any():
             raise DataValidationError(f"Missing {name} beyond warmup")
 
 

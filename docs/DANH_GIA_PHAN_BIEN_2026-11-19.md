@@ -2,7 +2,7 @@
 
 ## 1. Phạm vi và kết luận
 
-Đánh giá dựa trên mã nguồn, README, presentation.md, tài liệu giải trình toàn diện, tài liệu lakehouse, nghiên cứu walk-forward, báo cáo JSON và registry mô hình có trong workspace. Không có bản Word/PDF luận văn cuối cùng trong những tệp đã tìm thấy; nhận xét hình thức học thuật dưới đây áp dụng cho tài liệu hiện có, không mặc nhiên áp dụng cho một bản nộp nằm ngoài dự án.
+Đánh giá dựa trên mã nguồn, README, tài liệu giải trình toàn diện, tài liệu lakehouse, nghiên cứu walk-forward, báo cáo JSON và registry mô hình có trong workspace. Không có bản Word/PDF luận văn cuối cùng trong những tệp đã tìm thấy; nhận xét hình thức học thuật dưới đây áp dụng cho tài liệu hiện có, không mặc nhiên áp dụng cho một bản nộp nằm ngoài dự án.
 
 **Kết luận: nền tảng kỹ thuật có chiều sâu và đủ chất liệu cho một khóa luận tốt; hiện chưa nên chốt là hoàn chỉnh vì còn lỗi ảnh hưởng trực tiếp đến tính hợp lệ của đánh giá mô hình và bằng chứng kiểm chứng dự báo.** Việc cần ưu tiên là sửa phương pháp, đồng bộ bằng chứng và viết lại lập luận; thêm mô hình hoặc công nghệ sẽ không giải quyết các vấn đề này.
 
@@ -215,7 +215,7 @@ Các kỹ thuật chuẩn như medallion, LSTM, recursive forecasting và walk-f
 
 ### A03 — Tách thuyết trình khỏi tài liệu hướng dẫn; chốt số liệu có thời điểm
 
-`presentation.md` còn 28 test, 917 mã và câu “~1,1 triệu dòng dữ liệu thật mỗi ngày”. Nếu 1,1 triệu là tổng lịch sử lưu trữ thì câu này nhầm tồn lượng với dữ liệu tăng hàng ngày. Không thay bằng một số hiện tại chưa đo lại.
+Bản thuyết trình cũ từng ghi 28 test, 917 mã và câu “~1,1 triệu dòng dữ liệu thật mỗi ngày”. Nếu 1,1 triệu là tổng lịch sử lưu trữ thì câu này nhầm tồn lượng với dữ liệu tăng hàng ngày. Không thay bằng một số hiện tại chưa đo lại.
 
 Không nên nói hội đồng “chưa quen công nghệ thông tin” hay yêu cầu đọc chương từ điển trước. Có thể giải thích ngắn gọn thuật ngữ quan trọng mà vẫn coi người nghe là chuyên gia. Chuyển ví dụ tiệm phở, hướng dẫn từng file và nhật ký bug sang phụ lục hoặc tài liệu sử dụng.
 

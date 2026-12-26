@@ -338,7 +338,16 @@ def main(argv: list[str] | None = None) -> int:
         if catalog.enabled() and args.job in {"universe-forecast", "global-forecast", "settle", "serving", "walk-forward"}:
             from app.services.batch_flow import finish_consumer, start_consumer
             attempt = start_consumer(args.job)
-        result = JOBS[args.job](args)
+            if attempt is None:
+                result = {
+                    "deferred": True,
+                    "reason": "no_committed_snapshot",
+                    "snapshot": None,
+                }
+            else:
+                result = JOBS[args.job](args)
+        else:
+            result = JOBS[args.job](args)
     except Exception as exc:  # noqa: BLE001
         # A failing job must not take cron down. cron keeps running the
         # timetable regardless, and the log line records the failure.
@@ -353,9 +362,18 @@ def main(argv: list[str] | None = None) -> int:
 
     elapsed = (datetime.now(timezone.utc) - started).total_seconds()
     ok = not result.get("errors") and not result.get("skipped")
-    if args.job == "stage":
-        # Per-symbol failures proceed to quarantine. Only a failed stage blocks the DAG.
-        ok = result.get("status") != "FAILED"
+    if result.get("deferred") is True:
+        # Deferred publication and the no-snapshot bootstrap case are
+        # successful orchestration outcomes.  They deliberately do not enter
+        # consumer-specific output checks such as stored forecasts or paired
+        # walk-forward windows.
+        ok = True
+    elif args.job == "stage":
+        # Per-symbol failures proceed to quarantine. An empty publication is
+        # persisted as a deferred batch and keeps the previous head visible,
+        # so it is a successful orchestration outcome that should not block
+        # downstream consumers.
+        ok = result.get("status") != "FAILED" or result.get("deferred") is True
     elif args.job == "quality-gate":
         ok = ok and result.get("verdict") in {"passed", "warning"}
     elif args.job == "walk-forward":

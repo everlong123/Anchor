@@ -6,7 +6,7 @@ from datetime import UTC, date, datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from app.agent.backtest_context import verified_run
-from app.agent.conversation import today_vn
+from app.agent import conversation
 from app.agent.memory import QUOTES
 
 INVALID = "Dữ liệu thiếu, quá cũ hoặc không nhất quán. Mình chưa thể xác nhận kết quả."
@@ -31,10 +31,10 @@ def validate(name, args, data):
             raise ValueError
         if name in QUOTES or name == "calculate_indicators":
             session = day(data["latest_session"])
-            cutoff = today_vn()
+            cutoff = conversation.today_vn()
             if name == "query_historical_price":
                 cutoff = day(args["as_of"])
-                if (cutoff > today_vn() or day(data["as_of"]) != cutoff
+                if (cutoff > conversation.today_vn() or day(data["as_of"]) != cutoff
                         or data.get("sessions_ago", 0) != args.get("sessions_ago", 0)):
                     raise ValueError
                 if args.get("sessions_ago"):
@@ -62,7 +62,7 @@ def validate(name, args, data):
                 return {"error": str(data.get("forecast_reason") or "Chưa có dự báo hợp lệ.")}
             if (data["symbol"] != symbol or data["model_name"] != args.get("model_name", "linear_regression")
                     or data["horizon"] != args.get("horizon", 5)
-                    or not today_vn() <= day(data["target_timestamp"]) <= today_vn() + timedelta(days=100)
+                    or not conversation.today_vn() <= day(data["target_timestamp"]) <= conversation.today_vn() + timedelta(days=100)
                     or not 0 < data["latest_predicted"] < math.inf
                     or not 0 < data["reference_close"] < math.inf):
                 raise ValueError
@@ -87,7 +87,7 @@ def validate(name, args, data):
                     if (not doc["url"].startswith("https://vnexpress.net/")
                             or not now - timedelta(days=7) <= datetime.fromisoformat(doc["published"]) <= now):
                         raise ValueError
-                if data["kind"] == "report" and day(doc["period"]) > today_vn():
+                if data["kind"] == "report" and day(doc["period"]) > conversation.today_vn():
                     raise ValueError
     except (ValueError, TypeError, KeyError, OverflowError):
         return {"error": INVALID}
@@ -142,9 +142,20 @@ def checked_summary(text, sources):
     if re.search(r"\d|https?://|www\.|<|>|chắc chắn|đảm bảo lợi nhuận|(?:nên|hãy|cần) (?:mua|bán)"
                  r"|(?:tăng|giảm) (?:do|vì|bởi)|nguyên nhân (?:là|chính là)", prose, re.I):
         return None
-    movements = set(re.findall(r"Thay đổi so với phiên trước ([+-])", " ".join(sources.values())))
-    if (movements == {"-"} and re.search(r"\bgiá (?:đã )?tăng\b", prose, re.I)) or (
-        movements == {"+"} and re.search(r"\bgiá (?:đã )?giảm\b", prose, re.I)
-    ):
-        return None
+    movements = {
+        key: ("+" if re.search(r"(?:thay đổi|change).*?\+\s*\d", value, re.I)
+              else "-" if re.search(r"(?:thay đổi|change).*?-\s*\d", value, re.I) else None)
+        for key, value in sources.items()
+    }
+    # Validate each claim against the exact cited source. A mixed AAPL+/MSFT-
+    # answer must not pass merely because the global set contains both signs.
+    for sentence in re.split(r"(?<=[.!?])\s+", text):
+        cited = re.findall(r"\[E(\d+)\]", sentence)
+        claim = re.sub(r"\[E\d+\]", "", sentence).casefold()
+        for ref in cited:
+            direction = movements.get(f"E{ref}")
+            if direction == "-" and re.search(r"\bgiá\b.{0,40}\btăng\b", claim):
+                return None
+            if direction == "+" and re.search(r"\bgiá\b.{0,40}\bgiảm\b", claim):
+                return None
     return text

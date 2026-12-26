@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api, ApiEnvelope } from "@/api/client";
 import { useI18n } from "@/lib/i18n";
+import { displayAttempts } from "@/lib/publication";
 
 import { batchQuery } from "@/api/snapshots";
 
@@ -54,10 +55,12 @@ export function SnapshotPanel({onOpen}: {onOpen: (symbol:string, version:string)
     {!id && <p className="text-sm text-muted">{vi?"Chưa có lô nào trong catalog. Có thể tra cứu các bản Gold cũ ở trên.":"No catalog batches yet. Legacy versions are available above."}</p>}
     {!!done.length && <p className="text-sm">{vi?"Thành công toàn bộ":"Fully successful"} · {count}/{done.length} ({ratio(done.length,done.length-count)}) · {done.filter(r=>r.status==="PARTIAL_SUCCESS").length} {vi?"lô đạt một phần":"partial runs"}</p>}
     {id && <><div className="flex flex-wrap gap-2">
-      {data.tasks.map(t => <span key={t.stage + t.attempt}
+      {displayAttempts(data.tasks).map(t => <span key={t.stage + t.attempt}
         className={"rounded border border-hairline px-2 py-1 text-xs " + (t.status === "FAILED" || t.over_budget ? "text-negative" : "")}>
-        {t.stage} #{t.attempt} · {t.status} · {t.elapsed_seconds}s
-        {t.budget_seconds && ` / ${t.budget_seconds}s`}
+        {t.stage} #{t.attempt} · {t.status === "SUPERSEDED"
+          ? (vi ? "Đã có lượt chạy lại" : "Superseded by a retry")
+          : t.status}
+        {t.elapsed_seconds != null && <> · {t.elapsed_seconds}s{t.budget_seconds && ` / ${t.budget_seconds}s`}</>}
         {t.over_budget && (vi ? " · Quá thời gian mục tiêu" : " · Over target")}
         {" "}{t.metrics?.exception}
         {!!t.metrics?.errors && " · " + t.metrics.errors + (vi ? " lỗi" : " errors")}
